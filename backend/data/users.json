@@ -1,0 +1,18 @@
+[
+  {
+    "user_id": "9b0268f7-c110-4e06-8e8b-f06efa26b5b2",
+    "name": "Ajay Kant",
+    "email": "kantajay381@gmail.com",
+    "password_hash": "$pbkdf2-sha256$29000$oDSmNMZYizFmzNm71/ofAw$Cglqp1/wuTPUxlrYNtYLx6/frXzOvTHa1tyY5khHa.g",
+    "provider": "password",
+    "created_at": "2026-03-28T17:27:46.067913Z"
+  },
+  {
+    "user_id": "1e2884da-34f5-492a-abb6-784d7a2a429b",
+    "name": "ajay",
+    "email": "ajaykant2400@gmail.com",
+    "password_hash": "$pbkdf2-sha256$29000$TSnl3FvLmVPq/d87hxCilA$njU/f/D7H4yYXaYyR/2K3QbntP.9iOnE.tWscqwV1eU",
+    "provider": "password",
+    "created_at": "2026-03-29T06:54:50.857248Z"
+  }
+]

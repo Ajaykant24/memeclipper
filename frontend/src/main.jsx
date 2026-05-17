@@ -1,0 +1,22 @@
+﻿import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter } from 'react-router-dom'
+import { AuthProvider } from './context/AuthContext.jsx'
+import { JobProvider } from './context/JobContext.jsx'
+import { ToastProvider } from './context/ToastContext.jsx'
+import App from './App.jsx'
+import './index.css'
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <BrowserRouter>
+      <AuthProvider>
+        <JobProvider>
+          <ToastProvider>
+            <App />
+          </ToastProvider>
+        </JobProvider>
+      </AuthProvider>
+    </BrowserRouter>
+  </StrictMode>
+)

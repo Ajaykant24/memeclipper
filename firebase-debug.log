@@ -1,0 +1,38 @@
+[debug] [2026-05-08T04:12:30.373Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-05-08T04:12:30.375Z] > authorizing via signed-in user (kantajay381@gmail.com)
+[debug] [2026-05-08T04:12:30.382Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-05-08T04:12:30.382Z] > authorizing via signed-in user (kantajay381@gmail.com)
+[debug] [2026-05-08T04:12:30.387Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-05-08T04:12:30.387Z] > authorizing via signed-in user (kantajay381@gmail.com)
+[debug] [2026-05-08T04:15:16.793Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-05-08T04:15:16.793Z] > authorizing via signed-in user (kantajay381@gmail.com)
+[debug] [2026-05-08T04:57:16.788Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-05-08T04:57:16.790Z] > authorizing via signed-in user (kantajay381@gmail.com)
+[debug] [2026-05-08T04:57:16.805Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-05-08T04:57:16.805Z] > authorizing via signed-in user (kantajay381@gmail.com)
+[debug] [2026-05-08T04:57:16.852Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-05-08T04:57:16.853Z] > authorizing via signed-in user (kantajay381@gmail.com)
+[debug] [2026-05-08T05:39:01.128Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-05-08T05:39:01.130Z] > authorizing via signed-in user (kantajay381@gmail.com)
+[debug] [2026-05-08T05:39:01.157Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-05-08T05:39:01.158Z] > authorizing via signed-in user (kantajay381@gmail.com)
+[debug] [2026-05-08T05:39:01.203Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-05-08T05:39:01.204Z] > authorizing via signed-in user (kantajay381@gmail.com)
+[debug] [2026-05-08T05:46:15.645Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-05-08T05:46:15.647Z] > authorizing via signed-in user (kantajay381@gmail.com)
+[debug] [2026-05-08T05:46:15.667Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-05-08T05:46:15.667Z] > authorizing via signed-in user (kantajay381@gmail.com)
+[debug] [2026-05-08T05:46:15.673Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-05-08T05:46:15.674Z] > authorizing via signed-in user (kantajay381@gmail.com)
+[debug] [2026-05-08T13:52:49.642Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-05-08T13:52:49.644Z] > authorizing via signed-in user (kantajay381@gmail.com)
+[debug] [2026-05-08T13:52:49.666Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-05-08T13:52:49.666Z] > authorizing via signed-in user (kantajay381@gmail.com)
+[debug] [2026-05-08T13:52:49.686Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-05-08T13:52:49.686Z] > authorizing via signed-in user (kantajay381@gmail.com)
+[debug] [2026-05-11T14:58:36.890Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-05-11T14:58:36.892Z] > authorizing via signed-in user (kantajay381@gmail.com)
+[debug] [2026-05-11T14:58:36.899Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-05-11T14:58:36.899Z] > authorizing via signed-in user (kantajay381@gmail.com)
+[debug] [2026-05-11T14:58:36.905Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-05-11T14:58:36.905Z] > authorizing via signed-in user (kantajay381@gmail.com)

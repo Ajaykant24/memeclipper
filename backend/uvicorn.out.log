@@ -1,0 +1,149 @@
+INFO:     127.0.0.1:59460 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52277 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52277 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:58345 - "OPTIONS /auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58345 - "POST /auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58345 - "POST /auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58345 - "POST /auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63573 - "POST /auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:63573 - "POST /auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58928 - "OPTIONS /auth/signup HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58928 - "POST /auth/signup HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61933 - "OPTIONS /upload HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61933 - "POST /upload HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61933 - "OPTIONS /process/0f882f09 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61933 - "POST /process/0f882f09 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58961 - "OPTIONS /status/0f882f09 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58961 - "GET /status/0f882f09 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58540 - "GET /clips/0f882f09_clip0.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:57088 - "GET /clips/0f882f09_clip1.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:49452 - "GET /clips/0f882f09_clip2.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:56258 - "GET /clips/0f882f09_clip3.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:52408 - "GET /clips/0f882f09_clip4.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:65307 - "GET /clips/0f882f09_clip0.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:64279 - "GET /clips/0f882f09_clip5.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:57419 - "GET /clips/0f882f09_clip6.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:61457 - "GET /clips/0f882f09_clip7.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:59708 - "GET /clips/0f882f09_clip8.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:64395 - "GET /clips/0f882f09_clip9.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:54964 - "GET /clips/0f882f09_clip0.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:49417 - "GET /clips/0f882f09_clip1.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:54964 - "GET /clips/0f882f09_clip2.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:54118 - "GET /clips/0f882f09_clip4.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:54463 - "GET /clips/0f882f09_clip3.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:49417 - "GET /clips/0f882f09_clip6.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:62737 - "GET /clips/0f882f09_clip5.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:56106 - "GET /clips/0f882f09_clip9.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:54964 - "GET /clips/0f882f09_clip8.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:56106 - "GET /clips/0f882f09_clip7.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:49417 - "GET /clips/0f882f09_clip3.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:54118 - "GET /clips/0f882f09_clip0.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:54463 - "GET /clips/0f882f09_clip6.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:54964 - "GET /clips/0f882f09_clip1.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:62737 - "GET /clips/0f882f09_clip2.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:56106 - "GET /clips/0f882f09_clip5.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:54933 - "GET /clips/0f882f09_clip4.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:60021 - "GET /clips/0f882f09_clip9.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:55583 - "GET /clips/0f882f09_clip8.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:53854 - "GET /clips/0f882f09_clip7.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:60126 - "GET /clips/0f882f09_clip1.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:61355 - "GET /clips/0f882f09_clip1.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:65177 - "GET /clips/0f882f09_clip2.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:53345 - "GET /clips/0f882f09_clip3.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:59237 - "GET /clips/0f882f09_clip0.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:59237 - "GET /clips/0f882f09_clip1.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:62456 - "GET /clips/0f882f09_clip4.mp4 HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:53453 - "GET /clips/0f882f09_clip7.mp4 HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:50229 - "GET /clips/0f882f09_clip5.mp4 HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:50229 - "GET /clips/0f882f09_clip5.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:53453 - "GET /clips/0f882f09_clip7.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:64850 - "GET /clips/0f882f09_clip6.mp4 HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:60957 - "GET /clips/0f882f09_clip6.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:52036 - "GET /clips/0f882f09_clip9.mp4 HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:52036 - "GET /clips/0f882f09_clip9.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:59344 - "GET /clips/0f882f09_clip8.mp4 HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:59344 - "GET /clips/0f882f09_clip8.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:54542 - "GET /clips/0f882f09_clip8.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:51365 - "GET /clips/0f882f09_clip9.mp4 HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:51365 - "GET /clips/0f882f09_clip9.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:51365 - "GET /clips/0f882f09_clip9.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:54180 - "GET /clips/0f882f09_clip9.mp4 HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:54180 - "GET /clips/0f882f09_clip8.mp4 HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:54180 - "GET /clips/0f882f09_clip8.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:54180 - "GET /clips/0f882f09_clip8.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:51247 - "GET /clips/0f882f09_clip7.mp4 HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:51247 - "GET /clips/0f882f09_clip7.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:51247 - "GET /clips/0f882f09_clip7.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:51247 - "GET /clips/0f882f09_clip7_thumb.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60568 - "GET /clips/0f882f09_clip7.mp4 HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:55824 - "GET /clips/0f882f09_clip7.mp4 HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:55969 - "GET /clips/0f882f09_clip7.mp4 HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:61695 - "GET /clips/0f882f09_clip7.mp4 HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:60637 - "OPTIONS /projects/library HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64399 - "OPTIONS /projects/library HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60637 - "GET /projects/library HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60637 - "GET /projects/library HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52219 - "GET /clips/0f882f09_clip0.mp4 HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:52219 - "GET /clips/0f882f09_clip0.mp4 HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:51726 - "GET /clips/0f882f09_clip0_thumb.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64057 - "GET /clips/0f882f09_clip0.mp4 HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:51895 - "GET /clips/0f882f09_clip0.mp4 HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:64142 - "OPTIONS /projects/library HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56592 - "OPTIONS /projects/library HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64142 - "GET /projects/library HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64142 - "GET /projects/library HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52025 - "GET /clips/0f882f09_clip0_thumb.jpg HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:59576 - "GET /auth/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59576 - "GET /auth/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:59576 - "OPTIONS /auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59576 - "POST /auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59453 - "GET /clips/0f882f09_clip0.mp4 HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:51844 - "GET /auth/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51844 - "GET /auth/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51844 - "POST /auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52168 - "GET /clips/0f882f09_clip0_thumb.jpg HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:64526 - "GET /clips/0f882f09_clip0.mp4 HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:65496 - "GET /auth/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:65496 - "GET /auth/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:65496 - "POST /auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54205 - "GET /clips/0f882f09_clip0.mp4 HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:56432 - "OPTIONS /projects/library HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61483 - "OPTIONS /projects/library HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56432 - "GET /projects/library HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56432 - "GET /projects/library HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54284 - "GET /clips/0f882f09_clip0_thumb.jpg HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:52035 - "GET /clips/0f882f09_clip0.mp4 HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:51176 - "GET /auth/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51176 - "GET /auth/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51176 - "OPTIONS /auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51176 - "POST /auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60580 - "GET /clips/0f882f09_clip0.mp4 HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:62577 - "GET /auth/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:62577 - "GET /auth/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:62577 - "OPTIONS /auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62577 - "POST /auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56495 - "GET /clips/0f882f09_clip0.mp4 HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:56495 - "GET /clips/0f882f09_clip0_thumb.jpg HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:61276 - "GET /auth/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:61276 - "GET /auth/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:61276 - "POST /auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53731 - "OPTIONS /projects/library HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59587 - "OPTIONS /projects/library HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53731 - "GET /projects/library HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53731 - "GET /projects/library HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56854 - "GET /clips/0f882f09_clip0.mp4 HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:64129 - "GET /clips/0f882f09_clip0_thumb.jpg HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:56591 - "GET /auth/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56591 - "GET /auth/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56591 - "OPTIONS /auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56591 - "POST /auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62792 - "GET /clips/0f882f09_clip0.mp4 HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:51772 - "GET /clips/0f882f09_clip0_thumb.jpg HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:59179 - "GET /clips/0f882f09_clip0.mp4 HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:62740 - "GET /auth/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:62740 - "GET /auth/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:62740 - "OPTIONS /auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62740 - "POST /auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60974 - "GET /clips/0f882f09_clip0.mp4 HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:55700 - "GET /clips/0f882f09_clip0_thumb.jpg HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:63240 - "GET /clips/0f882f09_clip0.mp4 HTTP/1.1" 206 Partial Content
