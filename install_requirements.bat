@@ -1,4 +1,5 @@
 @echo off
-cd video-tool\backend
+cd backend        
 .\venv\Scripts\python -m pip install -r requirements.txt
 pause
+
