@@ -1,0 +1,8 @@
+backend/
+requirements.txt
+render.yaml
+Procfile
+firebase-debug.log
+*.log
+__pycache__/
+.venv/

@@ -3,7 +3,7 @@ uvicorn[standard]
 python-dotenv
 python-multipart
 pydantic[email]
-passlib[pbkdf2]
+passlib==1.7.4
 python-jose[cryptography]
 google-auth
 google-genai
