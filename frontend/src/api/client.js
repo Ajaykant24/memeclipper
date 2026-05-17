@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-const RENDER_API_URL = 'https://memeclipper-api.onrender.com'
+const RENDER_API_URL = 'https://memeclipper.onrender.com'
 const isLocalHost = ['localhost', '127.0.0.1'].includes(window.location.hostname)
 
 export const API_BASE =

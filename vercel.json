@@ -2,7 +2,7 @@
   "framework": "vite",
   "env": {
     "UV_LINK_MODE": "copy",
-    "VITE_API_URL": "https://memeclipper-api.onrender.com"
+    "VITE_API_URL": "https://memeclipper.onrender.com"
   },
   "installCommand": "npm install",
   "buildCommand": "npm run build",
