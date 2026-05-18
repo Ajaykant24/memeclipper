@@ -29,6 +29,16 @@ from video_processor import cut_clip, get_video_info, generate_thumbnail, render
 from video_signals import analyze_video_signals
 from repurpose_v2_router import router as repurpose_v2_router
 
+from fastapi.middleware.cors import CORSMiddleware
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["https://memeclipper.vercel.app/"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 if os.name == "nt":
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 

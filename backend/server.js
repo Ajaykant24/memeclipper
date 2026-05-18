@@ -51,7 +51,7 @@ app.get('/status/:videoId', (req, res) => {
     const jobs = JSON.parse(fs.readFileSync(jobsFile, 'utf8') || '{}');
     const job = jobs[req.params.videoId];
     if (job) return res.json(job);
-  } catch {}
+  } catch { }
   res.json({ status: 'not found' });
 });
 
@@ -61,7 +61,7 @@ app.get('/projects/library', (req, res) => {
   try {
     const projects = JSON.parse(fs.readFileSync(projectsFile, 'utf8') || '[]');
     return res.json({ projects });
-  } catch {}
+  } catch { }
   res.json({ projects: [] });
 });
 
@@ -94,6 +94,6 @@ app.get('/clips/:filename', (req, res) => {
 
 // Start server
 app.listen(PORT, () => {
-  console.log(`ClipAI API v2 running on http://localhost:${PORT}`);
-  console.log(`Engine: FFmpeg + Gemini Vision (gemini-2.5-pro-preview-03-25)`);
+  console.log(`ClipAI API v2 running on https://memeclipper.onrender.com`);
+  console.log(`viral clip generator`);
 });
