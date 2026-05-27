@@ -109,6 +109,45 @@ def _run_pipeline(
         crop_w = crop_res["crop_w"]
         crop_h = crop_res["crop_h"]
 
+        from main import CLIPS_DIR, PROJECTS_FILE, _read_json, _write_json
+
+        final_filename = f"repurposed_v2_{job_id}.mp4"
+        final_path     = os.path.join(CLIPS_DIR, final_filename)
+        shutil.copy2(cropped_path, final_path)
+
+        base_clip_id = f"repurposed_v2_{job_id}"
+        generate_thumbnail(final_path, base_clip_id)
+        thumb_filename = f"{base_clip_id}_thumb.jpg"
+        project_id    = f"proj_{job_id}_rep_v2"
+        fallback_clip = {
+            "clip_id": base_clip_id,
+            "clip_url": f"/clips/{final_filename}",
+            "thumb_url": f"/clips/{thumb_filename}",
+            "start_time": 0,
+            "end_time": float(probe.get("duration", 0)),
+            "background_type": background_type,
+            "background_color": background_color,
+            "blur_opacity": blur_opacity,
+            "hook": "Repurposed clip",
+            "clip_caption": "Your repurposed clip is ready.",
+            "overlay_texts": ["Repurposed clip"],
+            "analysis_source": "repurpose_v2"
+        }
+        fallback_project = {
+            "project_id": project_id,
+            "video_id":   job_id,
+            "title":      "Repurposed Upload",
+            "platform":   "Upload",
+            "uploader":   "You",
+            "created_at": datetime.utcnow().isoformat() + "Z",
+            "clips":      [fallback_clip],
+        }
+        existing_projects = _read_json(PROJECTS_FILE, [])
+        existing_projects = [p for p in existing_projects if p.get("project_id") != project_id]
+        existing_projects.insert(0, fallback_project)
+        _write_json(PROJECTS_FILE, existing_projects)
+        _update(job_id, {"project_id": project_id, "clip": fallback_clip})
+
         # ── Step 3: AI Analysis (Pipeline 4) ───────────────────────────────
         _update(job_id, {"status": "generating_ai", "progress": 55})
         ai = run_gemini_pipeline(cropped_path, intensity=intensity, ratio=output_ratio, tone="relatable")
