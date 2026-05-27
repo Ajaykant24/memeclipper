@@ -69,11 +69,11 @@ DEFAULT_FRONTEND_ORIGINS = [
     "https://www.memeclipper.com",
 ]
 
-frontend_origins = [
+frontend_origins = sorted({
     origin.strip().rstrip("/")
-    for origin in os.getenv("FRONTEND_ORIGINS", ",".join(DEFAULT_FRONTEND_ORIGINS)).split(",")
+    for origin in [*DEFAULT_FRONTEND_ORIGINS, *os.getenv("FRONTEND_ORIGINS", "").split(",")]
     if origin.strip()
-]
+})
 
 app.add_middleware(
     CORSMiddleware,
