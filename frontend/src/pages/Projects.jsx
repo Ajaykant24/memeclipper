@@ -604,6 +604,41 @@ export default function ProjectsPage() {
     loadJobs()
   }, [loadProjects, loadJobs])
 
+  useEffect(() => {
+    const pendingJobId = localStorage.getItem('repurpose_pending_job_id')
+    if (!pendingJobId) return
+
+    let cancelled = false
+    let timeoutId
+
+    const pollPendingJob = async () => {
+      try {
+        const { data } = await api.get(`/api/v2/repurpose/status/${pendingJobId}`)
+        const status = String(data?.status || '').toLowerCase()
+        if (cancelled) return
+        if (status === 'done') {
+          localStorage.removeItem('repurpose_pending_job_id')
+          await loadProjects()
+          await loadJobs()
+          return
+        }
+        if (status === 'failed' || status === 'interrupted' || status === 'not found') {
+          localStorage.removeItem('repurpose_pending_job_id')
+          return
+        }
+      } catch {
+        // keep polling while the backend is still settling
+      }
+      if (!cancelled) timeoutId = setTimeout(pollPendingJob, 3000)
+    }
+
+    pollPendingJob()
+    return () => {
+      cancelled = true
+      if (timeoutId) clearTimeout(timeoutId)
+    }
+  }, [loadJobs, loadProjects])
+
   // Poll for job updates while any are active
   useEffect(() => {
     if (pollRef.current) clearInterval(pollRef.current)

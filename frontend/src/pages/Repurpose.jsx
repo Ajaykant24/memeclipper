@@ -73,7 +73,8 @@ export default function RepurposePage() {
     fd.append('output_ratio', ratio)
     fd.append('intensity', intensity)
     try {
-      await api.post('/api/v2/repurpose', fd)
+      const { data } = await api.post('/api/v2/repurpose', fd)
+      if (data?.job_id) localStorage.setItem('repurpose_pending_job_id', data.job_id)
       setPhase('queued')
       setTimeout(() => nav('/projects'), 2800)
     } catch (e) {
