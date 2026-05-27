@@ -575,7 +575,12 @@ def me(user=Depends(_get_current_user_from_token)):
 
 @app.get("/projects/library")
 def project_library():
-    return {"projects": _read_json(PROJECTS_FILE, [])}
+    projects = _read_json(PROJECTS_FILE, [])
+    available = [
+        project for project in projects
+        if any(os.path.exists(_clip_path_from_record(clip)) for clip in project.get("clips", []))
+    ]
+    return {"projects": available}
 
 
 @app.get("/clips/recent")
