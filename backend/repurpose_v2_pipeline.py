@@ -188,6 +188,10 @@ def detect_and_crop(input_path: str, output_path: str, probe: dict) -> dict:
     full_w = probe.get("width", 0)
     full_h = probe.get("height", 0)
 
+    import shutil
+    shutil.copy2(input_path, output_path)
+    return {"success": True, "cropped": False, "crop_w": full_w, "crop_h": full_h}
+
     crop_x, crop_y, crop_w, crop_h = 0, 0, full_w, full_h
     cropped = False
 

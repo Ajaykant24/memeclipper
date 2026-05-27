@@ -65,6 +65,8 @@ DEFAULT_FRONTEND_ORIGINS = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
     "https://memeclipper.vercel.app",
+    "https://memeclipper.com",
+    "https://www.memeclipper.com",
 ]
 
 frontend_origins = [
@@ -100,7 +102,7 @@ def _ensure_data_files():
     changed = False
     for vid, job in saved.items():
         st = str(job.get("status", "")).lower()
-        if st in ("processing", "transcribing", "analyzing", "cutting clips"):
+        if st in ("processing", "transcribing", "analyzing", "cutting clips", "queued", "probing", "cropping", "generating_ai", "finalizing"):
             saved[vid]["status"] = "interrupted"
             saved[vid]["error"]  = "Server restarted while processing. Please re-submit."
             changed = True
