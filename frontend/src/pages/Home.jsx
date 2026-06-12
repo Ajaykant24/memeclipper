@@ -1,6 +1,5 @@
 import { useRef, useState, useEffect, useCallback } from 'react'
 import '../landing.css'
-import '../landing2.css'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { API_BASE } from '../api/client'
@@ -15,16 +14,16 @@ const NAV_LINKS = [
 ]
 
 const CLIP_CARDS = [
-  { id: 1, emoji: '🔥', label: 'Viral Hook', duration: '0:15', views: '2.4M', gradient: 'linear-gradient(145deg,#ffdb00,#6b5d00)', category: 'TRENDING' },
-  { id: 2, emoji: '😂', label: 'Relatable Moment', duration: '0:22', views: '1.8M', gradient: 'linear-gradient(145deg,#fff176,#5a4d00)', category: 'FUNNY' },
-  { id: 3, emoji: '💡', label: 'Mind-Blowing Fact', duration: '0:18', views: '3.1M', gradient: 'linear-gradient(145deg,#ffdb00,#3d3d3d)', category: 'EDUCATIONAL' },
-  { id: 4, emoji: '😱', label: 'Plot Twist', duration: '0:30', views: '5.6M', gradient: 'linear-gradient(145deg,#fff8b3,#4a4000)', category: 'VIRAL' },
-  { id: 5, emoji: '🚀', label: 'Motivation Bomb', duration: '0:20', views: '1.2M', gradient: 'linear-gradient(145deg,#ffdb00,#323232)', category: 'INSPIRE' },
-  { id: 6, emoji: '🎭', label: 'Funny Reaction', duration: '0:25', views: '4.0M', gradient: 'linear-gradient(145deg,#ffe766,#454545)', category: 'MEME' },
-  { id: 7, emoji: '🍿', label: 'Story Time', duration: '0:17', views: '900K', gradient: 'linear-gradient(145deg,#ffdb00,#5a4d00)', category: 'STORY' },
-  { id: 8, emoji: '🎯', label: 'Hot Take', duration: '0:19', views: '2.7M', gradient: 'linear-gradient(145deg,#fff176,#323232)', category: 'OPINION' },
-  { id: 9, emoji: '💬', label: 'Quote Drop', duration: '0:12', views: '1.5M', gradient: 'linear-gradient(145deg,#ffdb00,#3d3d3d)', category: 'QUOTE' },
-  { id: 10, emoji: '🤯', label: 'Did You Know?', duration: '0:28', views: '3.8M', gradient: 'linear-gradient(145deg,#fff8b3,#6b5d00)', category: 'FACTS' },
+  { id: 1, emoji: '🔥', label: 'Viral Hook', duration: '0:15', views: '2.4M', gradient: 'linear-gradient(145deg,#FF5C00,#3d1a00)', category: 'TRENDING' },
+  { id: 2, emoji: '😂', label: 'Relatable Moment', duration: '0:22', views: '1.8M', gradient: 'linear-gradient(145deg,#FF8C00,#2a1500)', category: 'FUNNY' },
+  { id: 3, emoji: '💡', label: 'Mind-Blowing Fact', duration: '0:18', views: '3.1M', gradient: 'linear-gradient(145deg,#FF5C00,#1a1a2e)', category: 'EDUCATIONAL' },
+  { id: 4, emoji: '😱', label: 'Plot Twist', duration: '0:30', views: '5.6M', gradient: 'linear-gradient(145deg,#E04E00,#0d0d1a)', category: 'VIRAL' },
+  { id: 5, emoji: '🚀', label: 'Motivation Bomb', duration: '0:20', views: '1.2M', gradient: 'linear-gradient(145deg,#FF5C00,#141414)', category: 'INSPIRE' },
+  { id: 6, emoji: '🎭', label: 'Funny Reaction', duration: '0:25', views: '4.0M', gradient: 'linear-gradient(145deg,#FF7030,#1e1e1e)', category: 'MEME' },
+  { id: 7, emoji: '🍿', label: 'Story Time', duration: '0:17', views: '900K', gradient: 'linear-gradient(145deg,#FF5C00,#2a1500)', category: 'STORY' },
+  { id: 8, emoji: '🎯', label: 'Hot Take', duration: '0:19', views: '2.7M', gradient: 'linear-gradient(145deg,#FF8C00,#141414)', category: 'OPINION' },
+  { id: 9, emoji: '💬', label: 'Quote Drop', duration: '0:12', views: '1.5M', gradient: 'linear-gradient(145deg,#FF5C00,#1a1a1a)', category: 'QUOTE' },
+  { id: 10, emoji: '🤯', label: 'Did You Know?', duration: '0:28', views: '3.8M', gradient: 'linear-gradient(145deg,#E04E00,#2a1500)', category: 'FACTS' },
 ]
 
 const FEATURES_MAIN = [
@@ -33,14 +32,14 @@ const FEATURES_MAIN = [
     title: 'Long to Short Viral Clips',
     desc: 'Upload or paste any YouTube link. Our AI scans every frame, finds the most engaging emotional moments — laughs, hooks, surprises — and cuts them into 9:16 vertical clips with auto-captions and hooks. Turn 2 hours into 10 viral shorts in minutes.',
     tag: 'Tool 1',
-    color: '#ffdb00',
+    color: '#FF5C00',
   },
   {
     icon: 'style',
     title: 'Content Repurpose to Meme Clips',
     desc: 'Upload any video and let AI transform it into fresh, meme-style short clips. Fully reimagined output means zero copyright issues. Perfect for meme pages, brands, and social media managers who want viral content without the legal risk.',
     tag: 'Tool 2',
-    color: '#ffdb00',
+    color: '#FF5C00',
   },
 ]
 
@@ -127,9 +126,9 @@ const PRICING = [
 const FOOTER_LINKS = [
   { label: 'Features', href: '#features' },
   { label: 'Pricing', href: '#pricing' },
-  { label: 'Blog', href: '#blog' },
   { label: 'How It Works', href: '#how-it-works' },
-  { label: 'Contact', href: '/contact' },
+  { label: 'Privacy Policy', href: '/privacy' },
+  { label: 'Terms of Service', href: '/terms' },
 ]
 
 /* ─── Sub-components ────────────────────────────────────────── */
@@ -274,7 +273,7 @@ function LiveClipCard({ clip }) {
         {playing && <div className="lp-clip-progress"><div className="lp-clip-progress-fill" /></div>}
 
         <div className="lp-clip-top-row" style={{ position: 'relative', zIndex: 2 }}>
-          <span className="lp-clip-category" style={{ background: 'rgba(255,219,0,0.88)', color: '#242424' }}>REAL CLIP</span>
+          <span className="lp-clip-category" style={{ background: 'rgba(255, 92, 0, 0.88)', color: '#fff' }}>REAL CLIP</span>
           {playing
             ? <span className="lp-clip-live-dot">● LIVE</span>
             : <span className="lp-clip-play-hint">▶</span>
@@ -739,7 +738,9 @@ export default function HomePage() {
 
           <div className="lp-footer-links">
             {FOOTER_LINKS.map(l => (
-              <a key={l.label} href={l.href} className="lp-footer-link">{l.label}</a>
+              l.href.startsWith('#')
+                ? <a key={l.label} href={l.href} className="lp-footer-link">{l.label}</a>
+                : <Link key={l.label} to={l.href} className="lp-footer-link">{l.label}</Link>
             ))}
           </div>
 
@@ -758,8 +759,8 @@ export default function HomePage() {
         <div className="lp-footer-bottom">
           <span>© 2025 MemeClipper. All rights reserved.</span>
           <div className="lp-footer-bottom-links">
-            <a href="#">Privacy Policy</a>
-            <a href="#">Terms of Service</a>
+            <Link to="/privacy">Privacy Policy</Link>
+            <Link to="/terms">Terms of Service</Link>
           </div>
         </div>
       </footer>

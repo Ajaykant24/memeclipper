@@ -24,17 +24,22 @@ export default function ProfilePage() {
   const navigate = useNavigate()
   const [confirmSignOut, setConfirmSignOut] = useState(false)
 
+  const memberSince = user?.created_at
+    ? new Date(user.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+    : null
+
   return (
     <div className="page">
       <header className="page-header">
         <div>
           <h1 className="page-title">Profile</h1>
-          <p className="page-subtitle">Manage account details, preferences, and workspace access.</p>
+          <p className="page-subtitle">Manage your account details and preferences.</p>
         </div>
       </header>
 
       <section className="profile-grid">
         <div className="stack">
+          {/* Account info */}
           <article className="glass-strong section-pad stack">
             <div className="row" style={{ alignItems: 'center' }}>
               <img
@@ -44,10 +49,12 @@ export default function ProfilePage() {
               />
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontSize: 20, fontWeight: 800 }}>{user?.name || 'Clipper'}</div>
-                <div style={{ fontSize: 13, color: 'var(--text-soft)', marginTop: 4 }}>{user?.email || 'clipper@memeclipper.com'}</div>
-                <span className="badge badge-accent" style={{ marginTop: 8 }}>
-                  Pro
-                </span>
+                <div style={{ fontSize: 13, color: 'var(--text-soft)', marginTop: 4 }}>{user?.email || ''}</div>
+                {memberSince && (
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 6 }}>
+                    Member since {memberSince}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -60,47 +67,59 @@ export default function ProfilePage() {
                 <div className="text-label">Email</div>
                 <div style={{ marginTop: 6, fontWeight: 600 }}>{user?.email || '—'}</div>
               </div>
+              {user?.provider && (
+                <div>
+                  <div className="text-label">Sign-in method</div>
+                  <div style={{ marginTop: 6, fontWeight: 600, textTransform: 'capitalize' }}>
+                    {user.provider}
+                  </div>
+                </div>
+              )}
             </div>
           </article>
 
+          {/* Security */}
           <article className="glass section-pad stack">
-            <h2 className="editor-section-title" style={{ margin: 0 }}>
-              Security
-            </h2>
-            <div className="pref-row">
-              <div>
-                <div style={{ fontSize: 13, fontWeight: 700 }}>Password</div>
-                <div style={{ fontSize: 12, color: 'var(--text-soft)' }}>Updated recently</div>
+            <h2 className="editor-section-title" style={{ margin: 0 }}>Security</h2>
+            {user?.provider === 'google' ? (
+              <div className="pref-row">
+                <div>
+                  <div style={{ fontSize: 13, fontWeight: 700 }}>Sign-in</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-soft)' }}>Managed by Google</div>
+                </div>
+                <span className="badge" style={{ background: 'rgba(66,133,244,0.15)', color: '#4285F4', border: '1px solid rgba(66,133,244,0.3)' }}>
+                  Google
+                </span>
               </div>
-              <button className="btn btn-glass btn-sm">Manage</button>
-            </div>
-            <div className="pref-row">
-              <div>
-                <div style={{ fontSize: 13, fontWeight: 700 }}>Two-factor authentication</div>
-                <div style={{ fontSize: 12, color: 'var(--text-soft)' }}>Extra login protection</div>
+            ) : (
+              <div className="pref-row">
+                <div>
+                  <div style={{ fontSize: 13, fontWeight: 700 }}>Password</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-soft)' }}>Email and password</div>
+                </div>
+                <button className="btn btn-glass btn-sm">Change</button>
               </div>
-              <span className="badge badge-accent">Enabled</span>
-            </div>
+            )}
           </article>
 
+          {/* Danger zone */}
           <article
             className="section-pad stack"
             style={{
-              border: '1px solid color-mix(in srgb, var(--danger) 32%, white)',
+              border: '1px solid rgba(239, 68, 68, 0.22)',
               borderRadius: 'var(--radius)',
-              background: 'color-mix(in srgb, var(--danger) 8%, white)',
+              background: 'rgba(239, 68, 68, 0.06)',
             }}
           >
-            <h2 style={{ margin: 0, fontSize: 16, color: '#be123c' }}>Danger Zone</h2>
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-soft)' }}>Sign out from this device and clear the local session.</p>
+            <h2 style={{ margin: 0, fontSize: 16, color: '#f87171' }}>Danger Zone</h2>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-soft)' }}>
+              Sign out from this device and clear your local session.
+            </p>
             {confirmSignOut ? (
               <div className="row-wrap">
                 <button
                   className="btn btn-danger"
-                  onClick={() => {
-                    logout()
-                    navigate('/')
-                  }}
+                  onClick={() => { logout(); navigate('/') }}
                 >
                   Confirm Sign Out
                 </button>
@@ -109,7 +128,11 @@ export default function ProfilePage() {
                 </button>
               </div>
             ) : (
-              <button className="btn btn-danger" onClick={() => setConfirmSignOut(true)} style={{ alignSelf: 'flex-start' }}>
+              <button
+                className="btn btn-danger"
+                onClick={() => setConfirmSignOut(true)}
+                style={{ alignSelf: 'flex-start' }}
+              >
                 Sign Out
               </button>
             )}
@@ -117,26 +140,21 @@ export default function ProfilePage() {
         </div>
 
         <div className="stack">
-          <article className="glass-strong section-pad stack" style={{ textAlign: 'center' }}>
-            <div className="text-label">Available Credits</div>
-            <div style={{ fontSize: 44, fontWeight: 800, lineHeight: 1 }}>1240</div>
-            <div className="subtle" style={{ fontSize: 12 }}>
-              resets in 12 days
-            </div>
-            <div className="progress-track">
-              <div className="progress-fill" style={{ width: '62%' }} />
-            </div>
-            <button className="btn btn-solid-white" style={{ width: '100%' }}>
-              Buy Credits
-            </button>
-          </article>
-
+          {/* Preferences */}
           <article className="glass section-pad">
-            <h2 className="editor-section-title" style={{ marginTop: 0 }}>
-              Preferences
-            </h2>
-            <PreferenceRow icon="notifications_active" title="Email alerts" subtitle="Project and export updates" enabled />
-            <PreferenceRow icon="dark_mode" title="Dark mode" subtitle="Follow system setting" enabled={false} />
+            <h2 className="editor-section-title" style={{ marginTop: 0 }}>Preferences</h2>
+            <PreferenceRow
+              icon="notifications_active"
+              title="Email alerts"
+              subtitle="Project and export updates"
+              enabled
+            />
+            <PreferenceRow
+              icon="dark_mode"
+              title="Dark mode"
+              subtitle="Always on"
+              enabled
+            />
           </article>
         </div>
       </section>
