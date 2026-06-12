@@ -48,11 +48,15 @@ export function AuthProvider({ children }) {
     }
 
     setStatus('loading')
+    // Set header immediately — the token useEffect runs after render,
+    // so we must set it here or /auth/me fires without Authorization.
+    api.defaults.headers.common.Authorization = `Bearer ${snapshot.token}`
     setToken(snapshot.token)
     api
       .get('/auth/me')
       .then((response) => setUser(response.data))
       .catch(() => {
+        delete api.defaults.headers.common.Authorization
         localStorage.removeItem(AUTH_STORAGE_KEY)
         setUser(null)
         setToken(null)
