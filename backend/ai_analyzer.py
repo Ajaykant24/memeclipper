@@ -49,6 +49,12 @@ WEAK_START_PATTERNS = (
     "i mean", "okay", "ok", "right", "anyway", "basically", "literally",
 )
 
+# Single-word filler words that shouldn't open a clip
+_FILLER_OPENERS = frozenset({
+    "so", "and", "but", "because", "then", "well", "like",
+    "um", "uh", "okay", "ok", "right", "anyway", "basically", "literally",
+})
+
 WEAK_END_PATTERNS = (
     "and", "but", "so", "because", "if", "when", "then", "like", "which",
     "that", "to", "for", "with", "or",
@@ -431,7 +437,8 @@ Return ONLY valid JSON:
   "main_topics": ["main topics"],
   "overall_tone": "funny/emotional/educational/controversial/inspiring/unhinged/dramatic",
   "cultural_context": "short note on why clips could resonate",
-  "target_audience": "who would watch this"
+  "target_audience": "who would watch this",
+  "meme_potential_note": "What specific moments could become reaction memes, templates, or quotable screenshots? Describe the type of moment and approximate timestamp range if you can infer it from the transcript sample."
 }}
 """
 
@@ -472,7 +479,11 @@ Return ONLY valid JSON — no markdown, no explanation:
       "category": "Hook moment | Reveal | Hot take | Punchline | Emotional turn | Lesson",
       "hook_text": "The exact words that open the clip — must be gripping",
       "reason": "Why this specific moment goes viral",
-      "score": 8.8
+      "score": 8.8,
+      "hook_score": 85,
+      "relatability_score": 70,
+      "meme_potential": 90,
+      "standalone_completeness": 95
     }}
   ]
 }}
@@ -535,6 +546,28 @@ Return ONLY valid JSON:
 """
 
 
+MEME_CAPTION_PROMPT = """Write 3 viral caption options for this clip moment.
+
+Style: lowercase-casual OR ALL-CAPS-IMPACT. Max 10 words each.
+Sound like a meme page commenter, not a narrator.
+No generic phrases like "wait for the ending" or "this is the key part".
+
+The clip starts with: "{hook_text}"
+The clip is about: "{reason}"
+Tone: {emotion}
+Source: {source_name}
+
+Return ONLY valid JSON:
+{{
+  "captions": [
+    "caption option 1",
+    "caption option 2",
+    "caption option 3"
+  ]
+}}
+"""
+
+
 def get_video_context(model, transcript: str, segments: list[dict], duration: float, source_metadata: dict) -> dict:
     try:
         return call_json_model(model, CONTEXT_PROMPT.format(
@@ -572,13 +605,22 @@ def analyze_chunk_candidates(model, chunk: list[dict], context: dict, source_met
     ))
     candidates = []
     for item in payload.get("candidates", []):
+        # Incorporate four-axis scores as a score bonus (each 0-100 → blend)
+        hook_score     = clamp(safe_float(item.get("hook_score"),              50.0), 0, 100) / 100
+        meme_potential = clamp(safe_float(item.get("meme_potential"),          50.0), 0, 100) / 100
+        relatability   = clamp(safe_float(item.get("relatability_score"),      50.0), 0, 100) / 100
+        standalone     = clamp(safe_float(item.get("standalone_completeness"), 50.0), 0, 100) / 100
+        axis_bonus = (hook_score * 0.35 + meme_potential * 0.35 + relatability * 0.15 + standalone * 0.15) * 2.0
+        base_score = clamp(safe_float(item.get("score"), 7.0), 1, 10)
         candidates.append({
             "start_segment_index": safe_int(item.get("start_segment_index"), chunk[0]["index"]),
             "end_segment_index": safe_int(item.get("end_segment_index"), chunk[-1]["index"]),
             "category": clean_text(item.get("category", "Hook moment")) or "Hook moment",
             "hook_text": clean_text(item.get("hook_text", "")),
             "reason": clean_text(item.get("reason", "")),
-            "score": round(clamp(safe_float(item.get("score"), 7.0), 1, 10), 2),
+            "score": round(clamp(base_score * 0.7 + axis_bonus * 0.3, 1, 10), 2),
+            "hook_score": round(hook_score * 10, 1),
+            "meme_potential": round(meme_potential * 10, 1),
         })
     return candidates
 
@@ -1070,9 +1112,10 @@ def choose_best_time(target: float, candidates: list[tuple[float | None, str]], 
 
 def refine_clip_times(start_time: float, end_time: float, signal_context: dict | None, duration: float) -> tuple[float, float]:
     signal_context = signal_context or {}
-    words = word_window(signal_context.get("words", []), start_time, end_time)
+    all_words   = signal_context.get("words", [])
+    words       = word_window(all_words, start_time, end_time)
     speech_gaps = signal_context.get("speech_gaps", [])
-    scene_cuts = signal_context.get("scene_cuts", [])
+    scene_cuts  = signal_context.get("scene_cuts", [])
 
     refined_start = choose_best_time(
         start_time,
@@ -1086,6 +1129,17 @@ def refine_clip_times(start_time: float, end_time: float, signal_context: dict |
         0.0,
         max(0.0, end_time - MIN_CLIP_SECONDS),
     )
+
+    # 2e: Advance past filler opener words (e.g. clip starting with "so", "and")
+    if all_words:
+        words_from_start = [w for w in all_words if w.get("start", 0) >= refined_start - 0.1]
+        if words_from_start:
+            first_word = words_from_start[0].get("word", "").strip().rstrip(".,;:!?").lower()
+            if first_word in _FILLER_OPENERS and len(words_from_start) > 2:
+                candidate = round(words_from_start[1]["start"], 2)
+                if end_time - candidate >= MIN_CLIP_SECONDS:
+                    refined_start = candidate
+
     refined_end = choose_best_time(
         end_time,
         [
@@ -1098,6 +1152,16 @@ def refine_clip_times(start_time: float, end_time: float, signal_context: dict |
         min(duration, refined_start + MIN_CLIP_SECONDS),
         duration,
     )
+
+    # 2e: Trim trailing silence >0.8s after last spoken word
+    if all_words:
+        words_before_end = [w for w in all_words if w.get("end", 0) <= refined_end + 0.1]
+        if words_before_end:
+            last_word_end = words_before_end[-1]["end"]
+            if refined_end - last_word_end > 0.8:
+                trimmed = round(min(duration, last_word_end + 0.15), 2)
+                if trimmed - refined_start >= MIN_CLIP_SECONDS:
+                    refined_end = trimmed
 
     if refined_end - refined_start < MIN_CLIP_SECONDS:
         refined_end = round(min(duration, max(end_time, refined_start + MIN_CLIP_SECONDS)), 2)
@@ -1149,6 +1213,20 @@ def make_overlay_texts(hook_text: str, text: str, emotion: str, source_name: str
     return unique_lines(overlays)[:10]
 
 
+def generate_meme_captions(model, hook_text: str, reason: str, emotion: str, source_name: str = "") -> list[str]:
+    """Call Gemini to generate 3 meme-style caption options for a single clip."""
+    try:
+        payload = call_json_model(model, MEME_CAPTION_PROMPT.format(
+            hook_text=hook_text or "Watch this",
+            reason=reason or "Strong moment",
+            emotion=emotion or "surprising",
+            source_name=source_name or "Unknown",
+        ))
+        return [clean_text(c) for c in payload.get("captions", []) if clean_text(c)][:3]
+    except Exception:
+        return []
+
+
 def build_caption(model, clips: list[dict], context: dict, source_metadata: dict) -> str:
     hooks = "\n".join(f'- {clip.get("hook_text", "")}' for clip in clips[:8])
     try:
@@ -1164,7 +1242,7 @@ def build_caption(model, clips: list[dict], context: dict, source_metadata: dict
         return ""
 
 
-def format_result(clips: list[dict], segments: list[dict], context: dict, signal_context: dict | None = None, duration: float = 0.0) -> dict:
+def format_result(clips: list[dict], segments: list[dict], context: dict, signal_context: dict | None = None, duration: float = 0.0, model=None) -> dict:
     segment_map = {segment["index"]: segment for segment in segments}
     source_name = context.get("source_name", "")
     out = []
@@ -1178,14 +1256,31 @@ def format_result(clips: list[dict], segments: list[dict], context: dict, signal
         if looks_like_weak_start(hook):
             hook = choose_hook_text(opening_text)
         text = clip.get("text", "")
+        reason = clean_text(clip.get("reason", ""))
+
+        # Generate meme-style captions via Gemini when model is available
+        if model:
+            meme_captions = generate_meme_captions(model, hook, reason, emotion, source_name)
+        else:
+            meme_captions = []
+
+        base_overlays = make_overlay_texts(hook, text, emotion, source_name)
+        if meme_captions:
+            # Meme captions first, then fallback overlays (deduplicated)
+            seen = set(c.lower() for c in meme_captions)
+            extra = [o for o in base_overlays if o.lower() not in seen]
+            overlays = (meme_captions + extra)[:10]
+        else:
+            overlays = base_overlays
+
         out.append({
             "start_time": round(start, 2),
             "end_time": round(end, 2),
             "hook": hook,
             "emotion": emotion,
             "virality_score": round(clamp(safe_float(clip.get("virality_score"), 7.5), 1, 10), 1),
-            "overlay_texts": make_overlay_texts(hook, text, emotion, source_name),
-            "clip_caption": clean_text(clip.get("reason")) or clean_text(text[:220]),
+            "overlay_texts": overlays,
+            "clip_caption": reason or clean_text(text[:220]),
         })
     return {"clips": out, "caption": ""}
 
@@ -1266,7 +1361,7 @@ def analyze_video(transcript: str, segments: list, duration: float, text_require
         selected = select_best_clips(refined, enriched, duration, signal_context)
         if not selected:
             raise ValueError("No usable clips after refinement.")
-        result = format_result(selected, enriched, context, signal_context, duration)
+        result = format_result(selected, enriched, context, signal_context, duration, model=model)
         result["caption"] = build_caption(model, selected, context, source_metadata) or clean_text(transcript)[:500]
         if text_requirements:
             for clip in result["clips"]:

@@ -39,6 +39,7 @@ from repurpose_v2_pipeline import (
     probe_video,
     detect_and_crop,
     extract_analysis_frame,
+    render_overlay_text,
 )
 from video_processor import generate_thumbnail
 from datetime import datetime
