@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { api } from '../api/client'
 
-const AUTH_STORAGE_KEY = 'clipai_session'
+const AUTH_STORAGE_KEY = 'memeclips_session'
 
 const AuthContext = createContext({
   user: null,

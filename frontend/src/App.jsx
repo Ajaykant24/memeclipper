@@ -9,6 +9,9 @@ import RepurposePage from './pages/Repurpose'
 import ProjectDetail from './pages/ProjectDetail'
 import ProfilePage from './pages/Profile'
 import ContactPage from './pages/Contact'
+import TermsPage from './pages/Terms'
+import PrivacyPage from './pages/Privacy'
+import NotFoundPage from './pages/NotFound'
 import AppLayout from './components/AppLayout'
 import { useAuth } from './context/AuthContext'
 
@@ -52,7 +55,9 @@ function App() {
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/editor/:clipId" element={<Editor />} />
       </Route>
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="/terms" element={<TermsPage />} />
+      <Route path="/privacy" element={<PrivacyPage />} />
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   )
 }

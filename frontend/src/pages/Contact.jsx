@@ -8,10 +8,15 @@ export default function ContactPage() {
   const handleSubmit = event => {
     event.preventDefault()
     setIsSubmitting(true)
+    const subject = encodeURIComponent('MemeClipper Support Request')
+    const body = encodeURIComponent(
+      `Name: ${formData.name}\nEmail: ${formData.email}\n\n${formData.message}`
+    )
+    window.open(`mailto:support@memeclipper.com?subject=${subject}&body=${body}`)
     setTimeout(() => {
       setIsSubmitting(false)
       setSubmitted(true)
-    }, 1400)
+    }, 600)
   }
 
   return (

@@ -46,7 +46,9 @@ os.makedirs(OUTPUT_DIR, exist_ok=True)
 os.makedirs(CLIPS_DIR,  exist_ok=True)
 os.makedirs(DATA_DIR,   exist_ok=True)
 
-AUTH_SECRET                = os.getenv("AUTH_SECRET", "dev-secret-key")
+AUTH_SECRET = os.getenv("AUTH_SECRET")
+if not AUTH_SECRET:
+    raise RuntimeError("AUTH_SECRET environment variable is required and not set. Set it to a random 32+ character string.")
 GOOGLE_CLIENT_ID           = os.getenv("GOOGLE_CLIENT_ID")
 ALGORITHM                  = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60
@@ -59,7 +61,7 @@ CLEANUP_INTERVAL_HOURS = int(os.getenv("CLEANUP_INTERVAL_HOURS", "6"))
 pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
 data_lock   = threading.Lock()
 
-app = FastAPI(title="ClipAI API")
+app = FastAPI(title="MemeClipper API")
 
 DEFAULT_FRONTEND_ORIGINS = [
     "http://localhost:5173",
@@ -511,7 +513,7 @@ def on_startup():
 
 @app.get("/")
 def root():
-    return {"status": "ClipAI API is running!"}
+    return {"status": "MemeClipper API is running!"}
 
 
 @app.get("/health")

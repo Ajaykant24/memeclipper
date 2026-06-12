@@ -7,8 +7,8 @@
 .lp-root {
   min-height: 100vh;
   background:
-    radial-gradient(ellipse at 15% 0%, rgba(255, 219, 0, 0.045), transparent 45%),
-    radial-gradient(ellipse at 85% 10%, rgba(255, 219, 0, 0.025), transparent 38%),
+    radial-gradient(ellipse at 15% 0%, rgba(255, 92, 0, 0.045), transparent 45%),
+    radial-gradient(ellipse at 85% 10%, rgba(255, 92, 0, 0.025), transparent 38%),
     #0a0a0b;
   color: #fff;
   font-family: 'Inter', -apple-system, sans-serif;
@@ -46,10 +46,10 @@
 .lp-brand-icon {
   width: 34px; height: 34px;
   border-radius: 10px;
-  background: linear-gradient(180deg, #fff176, #ffdb00 58%, #d8b900);
+  background: linear-gradient(180deg, #FF8C00, #FF5C00 58%, #E04E00);
   display: flex; align-items: center; justify-content: center;
   color: #242424;
-  box-shadow: 0 6px 22px rgba(255,219,0,0.38), 0 0 34px rgba(255,219,0,0.16);
+  box-shadow: 0 6px 22px rgba(255, 92, 0,0.38), 0 0 34px rgba(255, 92, 0,0.16);
   flex-shrink: 0;
 }
 .lp-brand-name {
@@ -99,16 +99,16 @@
   display: inline-flex; align-items: center; gap: 7px;
   padding: 10px 20px;
   border-radius: 12px; border: none;
-  background: linear-gradient(180deg, #fff176, #ffdb00 58%, #d8b900);
+  background: linear-gradient(180deg, #FF8C00, #FF5C00 58%, #E04E00);
   color: #242424; font-size: 14px; font-weight: 800;
   cursor: pointer; text-decoration: none;
   transition: transform 150ms, box-shadow 150ms;
-  box-shadow: 0 0 0 1px rgba(255,219,0,0.52), 0 8px 28px rgba(255,219,0,0.28), 0 0 42px rgba(255,219,0,0.16);
+  box-shadow: 0 0 0 1px rgba(255, 92, 0,0.52), 0 8px 28px rgba(255, 92, 0,0.28), 0 0 42px rgba(255, 92, 0,0.16);
   white-space: nowrap;
 }
 .lp-btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 0 0 1px rgba(255,219,0,0.68), 0 12px 34px rgba(255,219,0,0.36), 0 0 54px rgba(255,219,0,0.22);
+  box-shadow: 0 0 0 1px rgba(255, 92, 0,0.68), 0 12px 34px rgba(255, 92, 0,0.36), 0 0 54px rgba(255, 92, 0,0.22);
 }
 .lp-btn-ghost {
   display: inline-flex; align-items: center; gap: 7px;
@@ -138,17 +138,17 @@
 }
 .lp-orb-1 {
   width: 600px; height: 600px;
-  background: rgba(255,219,0,0.14);
+  background: rgba(255, 92, 0,0.14);
   top: -200px; left: -200px;
 }
 .lp-orb-2 {
   width: 500px; height: 500px;
-  background: rgba(255,219,0,0.08);
+  background: rgba(255, 92, 0,0.08);
   top: 100px; right: -100px;
 }
 .lp-orb-3 {
   width: 400px; height: 400px;
-  background: rgba(255,219,0,0.06);
+  background: rgba(255, 92, 0,0.06);
   bottom: -100px; left: 40%;
 }
 .lp-hero-inner {
@@ -162,9 +162,9 @@
 .lp-badge {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 6px 14px; border-radius: 99px;
-  background: rgba(255,219,0,0.12);
-  border: 1px solid rgba(255,219,0,0.28);
-  color: #ffdb00; font-size: 12px; font-weight: 700;
+  background: rgba(255, 92, 0,0.12);
+  border: 1px solid rgba(255, 92, 0,0.28);
+  color: #FF5C00; font-size: 12px; font-weight: 700;
   width: fit-content;
 }
 .lp-hero-h1 {
@@ -175,7 +175,7 @@
   color: #fff;
 }
 .lp-gradient-text {
-  background: linear-gradient(120deg, #fff8b3 0%, #ffdb00 48%, #c8ac00 100%);
+  background: linear-gradient(120deg, #FFD0A0 0%, #FF5C00 48%, #CC4400 100%);
   -webkit-background-clip: text; -webkit-text-fill-color: transparent;
   background-clip: text;
 }
@@ -212,8 +212,8 @@
 }
 .lp-hero-input::placeholder { color: rgba(255,255,255,0.25); }
 .lp-hero-input:focus {
-  border-color: rgba(255,219,0,0.58);
-  box-shadow: 0 0 0 3px rgba(255,219,0,0.12), 0 0 26px rgba(255,219,0,0.10);
+  border-color: rgba(255, 92, 0,0.58);
+  box-shadow: 0 0 0 3px rgba(255, 92, 0,0.12), 0 0 26px rgba(255, 92, 0,0.10);
 }
 .lp-hero-or {
   display: flex; align-items: center; gap: 12px;
@@ -230,8 +230,8 @@
   cursor: pointer; transition: border-color 150ms, background 150ms;
 }
 .lp-dropzone:hover, .lp-dropzone-active {
-  border-color: rgba(255,219,0,0.42);
-  background: rgba(255,219,0,0.07);
+  border-color: rgba(255, 92, 0,0.42);
+  background: rgba(255, 92, 0,0.07);
 }
 .lp-dropzone-text { font-size: 13px; color: rgba(255,255,255,0.45); }
 .lp-dropzone-text strong { color: rgba(255,255,255,0.75); }
@@ -308,8 +308,8 @@
   display: flex; align-items: center; gap: 4px;
   padding: 4px 9px; border-radius: 99px;
   background: rgba(0,0,0,0.55); backdrop-filter: blur(6px);
-  font-size: 10px; font-weight: 700; color: #ffdb00;
-  border: 1px solid rgba(255,219,0,0.3);
+  font-size: 10px; font-weight: 700; color: #FF5C00;
+  border: 1px solid rgba(255, 92, 0,0.3);
   z-index: 3;
 }
 .lp-phone-sidebar {

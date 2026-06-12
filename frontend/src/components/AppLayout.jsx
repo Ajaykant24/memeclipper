@@ -2,14 +2,21 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useJob } from '../context/JobContext'
+import { API_BASE } from '../api/client'
 
-// ── Workspace brands ──────────────────────────────────────────────────────────
 const NAV = [
-  { to: '/studio',   label: 'Long to Short', icon: 'movie_creation' },
-  { to: '/repurpose',label: 'Repurpose',     icon: 'transform' },
-  { to: '/projects', label: 'Projects',      icon: 'folder_open' },
-  { to: '/profile',  label: 'Profile',       icon: 'manage_accounts' },
-  { to: '/contact',  label: 'Contact',       icon: 'support_agent' },
+  { to: '/studio',    label: 'Long to Short', icon: 'movie_creation' },
+  { to: '/repurpose', label: 'Repurpose',     icon: 'transform' },
+  { to: '/projects',  label: 'Projects',      icon: 'folder_open' },
+  { to: '/profile',   label: 'Profile',       icon: 'manage_accounts' },
+  { to: '/contact',   label: 'Contact',       icon: 'support_agent' },
+]
+
+const MOBILE_NAV = [
+  { to: '/studio',    label: 'Studio',    icon: 'movie_creation' },
+  { to: '/repurpose', label: 'Repurpose', icon: 'transform' },
+  { to: '/projects',  label: 'Projects',  icon: 'folder_open' },
+  { to: '/profile',   label: 'Profile',   icon: 'manage_accounts' },
 ]
 
 function statusText(status) {
@@ -30,6 +37,7 @@ export default function AppLayout() {
   const navigate  = useNavigate()
   const location  = useLocation()
   const [readyToast, setReadyToast] = useState(null)
+  const [coldStart, setColdStart] = useState(false)
   const isEditor  = location.pathname.startsWith('/editor')
   const isProject = location.pathname.startsWith('/projects')
   const isStudio  = location.pathname === '/studio'
@@ -40,6 +48,20 @@ export default function AppLayout() {
     const t = setTimeout(() => { setReadyToast(null); setCompletedJob(null) }, 8000)
     return () => clearTimeout(t)
   }, [completedJob, setCompletedJob])
+
+  // Cold-start detection: Render free tier sleeps after inactivity
+  useEffect(() => {
+    let resolved = false
+    const timer = setTimeout(() => {
+      if (!resolved) setColdStart(true)
+    }, 8000)
+
+    fetch(`${API_BASE}/health`, { signal: AbortSignal.timeout(35000) })
+      .then(() => { resolved = true; clearTimeout(timer); setColdStart(false) })
+      .catch(() => { resolved = true; clearTimeout(timer); setColdStart(false) })
+
+    return () => { resolved = true; clearTimeout(timer) }
+  }, [])
 
   const pct = Math.max(0, Math.min(100, Number(jobState?.progress) || 0))
 
@@ -113,6 +135,24 @@ export default function AppLayout() {
         </aside>
       )}
 
+      {/* ── Cold-start banner ── */}
+      {coldStart && (
+        <div style={{
+          position: 'fixed', top: 0, left: 0, right: 0, zIndex: 300,
+          background: 'rgba(20, 20, 28, 0.97)',
+          borderBottom: '1px solid rgba(255, 92, 0, 0.3)',
+          backdropFilter: 'blur(12px)',
+          padding: '10px 20px',
+          display: 'flex', alignItems: 'center', gap: 10,
+          fontSize: 13, color: 'rgba(255,255,255,0.75)',
+        }}>
+          <span className="material-symbols-outlined anim-spin" style={{ fontSize: 16, color: 'var(--accent)', flexShrink: 0 }}>
+            progress_activity
+          </span>
+          <span>Waking up the engine — first load can take ~30 seconds on free tier. Hang tight.</span>
+        </div>
+      )}
+
       {/* ── Main column ── */}
       <div className={useDarkShell ? 'dk-main-col' : 'app-main-full'}>
 
@@ -133,10 +173,6 @@ export default function AppLayout() {
                     <span>{statusText(jobState?.status)} · {pct}%</span>
                   </div>
                 )}
-                <div className="dk-credits-badge" title="Available credits">
-                  <span className="material-symbols-outlined" style={{ fontSize: 13, fontVariationSettings: "'FILL' 1", color: 'var(--accent)' }}>bolt</span>
-                  <span>1,240</span>
-                </div>
                 <button type="button" className="dk-avatar-btn" onClick={() => navigate('/profile')} title="Profile">
                   <img
                     src={user?.avatar || 'https://lh3.googleusercontent.com/a/default-user=s96-c'}
@@ -191,6 +227,24 @@ export default function AppLayout() {
           <Outlet />
         </main>
       </div>
+
+      {/* ── Mobile Bottom Nav ── */}
+      {useDarkShell && (
+        <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
+          {MOBILE_NAV.map(item => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              className={({ isActive }) => 'mobile-nav-item' + (isActive ? ' active' : '')}
+            >
+              <span className="material-symbols-outlined" style={{ fontSize: 22, fontVariationSettings: "'FILL' 1" }}>
+                {item.icon}
+              </span>
+              <span>{item.label}</span>
+            </NavLink>
+          ))}
+        </nav>
+      )}
 
       {/* ── Completion toast ── */}
       {readyToast && (
