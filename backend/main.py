@@ -1,4 +1,4 @@
-﻿from dotenv import load_dotenv
+from dotenv import load_dotenv
 load_dotenv()
 import asyncio
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Header, Depends
@@ -51,10 +51,10 @@ if not AUTH_SECRET:
     raise RuntimeError("AUTH_SECRET environment variable is required and not set. Set it to a random 32+ character string.")
 GOOGLE_CLIENT_ID           = os.getenv("GOOGLE_CLIENT_ID")
 ALGORITHM                  = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 60
+ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 30  # 30 days
 CLIP_RENDER_WORKERS = max(1, int(os.getenv("CLIP_RENDER_WORKERS", "2")))
 
-# â”€â”€ Project retention â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# â"€â"€ Project retention â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
 PROJECT_RETENTION_DAYS = int(os.getenv("PROJECT_RETENTION_DAYS", "30"))
 CLEANUP_INTERVAL_HOURS = int(os.getenv("CLEANUP_INTERVAL_HOURS", "6"))
 
@@ -92,7 +92,7 @@ jobs: Dict[str, Dict[str, object]] = {}
 processing_threads: Dict[str, threading.Thread] = {}
 
 
-# â”€â”€ data helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# â"€â"€ data helpers â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
 
 def _ensure_data_files():
     os.makedirs(DATA_DIR, exist_ok=True)
@@ -208,7 +208,7 @@ def _render_clip(file_path: str, video_id: str, index: int, clip_data: dict) -> 
     }
 
 
-# â”€â”€ Project deletion + cleanup â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# â"€â"€ Project deletion + cleanup â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
 
 
 def _clip_path_from_record(clip: dict) -> str:
@@ -306,7 +306,7 @@ def _delete_project_files(project: dict, projects_file_path: str = PROJECTS_FILE
     projects_list = [p for p in projects_list if p.get("project_id") != project_id]
     _write_json(projects_file_path, projects_list)
 
-    # Clean up upload directory â€” remove empty video entries
+    # Clean up upload directory â€" remove empty video entries
     for fname in os.listdir(UPLOAD_DIR):
         if fname.startswith(video_id):
             fpath = os.path.join(UPLOAD_DIR, fname)
@@ -367,7 +367,7 @@ def _start_cleanup_thread():
     thread.start()
 
 
-# â”€â”€ auth helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# â"€â"€ auth helpers â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
 
 def _normalize_email(email: str) -> str:
     return email.strip().lower()
@@ -414,7 +414,7 @@ def _build_auth_response(user: Dict[str, object]) -> Dict[str, object]:
     return {"token": _create_access_token(user["user_id"]), "user": _sanitize_user(user)}
 
 
-# â”€â”€ models â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# â"€â"€ models â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
 
 class SignupPayload(BaseModel):
     name:     str
@@ -472,28 +472,39 @@ class BulkDeleteProjectsRequest(BaseModel):
     project_ids: list[str]
 
 
-# â”€â”€ auth dependency â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# â"€â"€ auth dependency â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
 
-def _get_current_user_from_token(authorization: str = Header(None)):
+def _decode_user_from_auth_header(authorization: Optional[str]) -> Optional[Dict]:
+    """Decode user from Authorization header  -  returns None instead of raising."""
     if not authorization:
-        raise HTTPException(status_code=401, detail="Missing Authorization header")
+        return None
     scheme, _, token = authorization.partition(" ")
     if scheme.lower() != "bearer" or not token:
-        raise HTTPException(status_code=401, detail="Invalid authorization header")
+        return None
     try:
         payload = jwt.decode(token, AUTH_SECRET, algorithms=[ALGORITHM])
         user_id = payload.get("sub")
         if not user_id:
-            raise HTTPException(status_code=401, detail="Invalid token payload")
-    except JWTError:
-        raise HTTPException(status_code=401, detail="Invalid or expired token")
-    user = _find_user_by_id(user_id)
+            return None
+        user = _find_user_by_id(user_id)
+        return _sanitize_user(user) if user else None
+    except Exception:
+        return None
+
+
+def _get_current_user_from_token(authorization: str = Header(None)):
+    user = _decode_user_from_auth_header(authorization)
     if not user:
-        raise HTTPException(status_code=401, detail="User not found")
-    return _sanitize_user(user)
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+    return user
 
 
-# â”€â”€ startup â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+def _get_optional_user(authorization: Optional[str] = Header(None)):
+    """Optional auth  -  returns user dict or None, never raises."""
+    return _decode_user_from_auth_header(authorization)
+
+
+# â"€â"€ startup â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
 
 @app.on_event("startup")
 def on_startup():
@@ -509,7 +520,7 @@ def on_startup():
     _start_cleanup_thread()
 
 
-# â”€â”€ routes â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# â"€â"€ routes â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€â"€
 
 @app.get("/")
 def root():
@@ -576,11 +587,13 @@ def me(user=Depends(_get_current_user_from_token)):
 
 
 @app.get("/projects/library")
-def project_library():
+def project_library(user=Depends(_get_current_user_from_token)):
+    uid = user["user_id"]
     projects = _read_json(PROJECTS_FILE, [])
     available = [
-        project for project in projects
-        if any(os.path.exists(_clip_path_from_record(clip)) for clip in project.get("clips", []))
+        p for p in projects
+        if p.get("user_id") == uid
+        and any(os.path.exists(_clip_path_from_record(clip)) for clip in p.get("clips", []))
     ]
     return {"projects": available}
 
@@ -588,7 +601,7 @@ def project_library():
 @app.get("/clips/recent")
 def recent_clips(limit: int = 20):
     """
-    Public endpoint â€” returns the most recent clips across all projects.
+    Public endpoint â€" returns the most recent clips across all projects.
     Used by the homepage marquee/swipe bar. No auth required.
     Returns up to `limit` clips, newest project first.
     """
@@ -641,20 +654,23 @@ def save_project(video_id: str, title: str = "Untitled Project"):
 
 
 @app.delete("/projects/{project_id}")
-def delete_project(project_id: str):
+def delete_project(project_id: str, user=Depends(_get_current_user_from_token)):
     """Delete a project and all its associated files."""
     projects = _read_json(PROJECTS_FILE, [])
     project = next((p for p in projects if p.get("project_id") == project_id), None)
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
+    if project.get("user_id") and project["user_id"] != user["user_id"]:
+        raise HTTPException(status_code=403, detail="Not your project")
 
     _delete_project_files(project)
     return {"success": True, "message": f"Project '{project.get('title', '')}' deleted successfully"}
 
 
 @app.post("/projects/bulk-delete")
-def bulk_delete_projects(payload: BulkDeleteProjectsRequest):
+def bulk_delete_projects(payload: BulkDeleteProjectsRequest, user=Depends(_get_current_user_from_token)):
     """Delete multiple projects and all associated files."""
+    uid = user["user_id"]
     requested_ids = []
     seen = set()
     for project_id in payload.project_ids:
@@ -676,6 +692,9 @@ def bulk_delete_projects(payload: BulkDeleteProjectsRequest):
         project = by_id.get(project_id)
         if not project:
             not_found.append(project_id)
+            continue
+        if project.get("user_id") and project["user_id"] != uid:
+            errors.append({"project_id": project_id, "error": "Not your project"})
             continue
         try:
             _delete_project_files(project)
@@ -751,6 +770,7 @@ async def export_preview_clip(payload: ExportClipRequest):
 async def process_video(
     video_id: str,
     payload: ProcessRequest | None = None,
+    user=Depends(_get_current_user_from_token),
 ):
     file_path = os.path.join(UPLOAD_DIR, f"{video_id}.mp4")
     if not os.path.exists(file_path):
@@ -783,6 +803,7 @@ async def process_video(
     _update_job(video_id, {
         "status":               "processing",
         "progress":             0,
+        "user_id":              user["user_id"],
         "text_requirements":    (payload.text_requirements if payload else "").strip(),
         "caption_requirements": (payload.caption_requirements if payload else "").strip(),
         "source_title":         source_title or f"Project {video_id[:6].upper()}",
@@ -842,14 +863,14 @@ def run_processing(video_id: str):
     try:
         file_path = os.path.join(UPLOAD_DIR, f"{video_id}.mp4")
 
-        # Step 1 â€” transcribe
+        # Step 1 â€" transcribe
         _update_job(video_id, {"progress": 10, "status": "transcribing"})
         transcript_result = transcribe_video(file_path)
         if not transcript_result["success"]:
             _update_job(video_id, {"status": "failed", "error": transcript_result.get("error", "Transcription failed")})
             return
 
-        # Step 2 â€” AI analysis (two-step Gemini)
+        # Step 2 â€" AI analysis (two-step Gemini)
         _update_job(video_id, {"progress": 40, "status": "analyzing"})
         info = get_video_info(file_path)
 
@@ -887,7 +908,7 @@ def run_processing(video_id: str):
         _update_job(video_id, updates)
 
 
-        # Step 2b â€” Hybrid Clip Scoring
+        # Step 2b â€" Hybrid Clip Scoring
         try:
             from clip_scorer import score_all_segments
             from ai_analyzer import target_clip_range
@@ -910,7 +931,7 @@ def run_processing(video_id: str):
             words = transcript_result.get("words", [])
             scored_clips = score_all_segments(clips, audio_path, file_path, words)
 
-            # Dynamic clip count â€” scales with video duration (not a fixed 5)
+            # Dynamic clip count â€" scales with video duration (not a fixed 5)
             _, max_clips = target_clip_range(info.get("duration", 0))
             top_clips = scored_clips[:max_clips]
             
@@ -925,7 +946,7 @@ def run_processing(video_id: str):
             # Fallback to standard flow
 
 
-        # Step 3 â€” cut clips
+        # Step 3 â€" cut clips
         clips = []
         clip_payloads = list(enumerate(ai_result["data"]["clips"]))
         with ThreadPoolExecutor(max_workers=min(CLIP_RENDER_WORKERS, max(1, len(clip_payloads)))) as executor:
@@ -953,12 +974,13 @@ def run_processing(video_id: str):
             _update_job(video_id, {"status": "failed", "error": "No clips were generated"})
             return
 
-        # Step 4 â€” save project
+        # Step 4 â€" save project
         project_id    = f"proj_{video_id}"
         source_title  = jobs[video_id].get("source_title", "Untitled Project")
         project_entry = {
             "project_id": project_id,
             "video_id":   video_id,
+            "user_id":    jobs[video_id].get("user_id", ""),
             "title":      source_title,
             "platform":   jobs[video_id].get("source_platform", ""),
             "uploader":   jobs[video_id].get("source_uploader", ""),
@@ -989,14 +1011,14 @@ def run_repurpose_processing(video_id: str):
     try:
         file_path = os.path.join(UPLOAD_DIR, f"{video_id}.mp4")
 
-        # Step 1 â€” transcribe
+        # Step 1 â€" transcribe
         _update_job(video_id, {"progress": 10, "status": "transcribing"})
         transcript_result = transcribe_video(file_path)
         if not transcript_result["success"]:
             _update_job(video_id, {"status": "failed", "error": transcript_result.get("error", "Transcription failed")})
             return
 
-        # Step 2 â€” Repurpose AI analysis (Gemini)
+        # Step 2 â€" Repurpose AI analysis (Gemini)
         _update_job(video_id, {"progress": 40, "status": "analyzing"})
         info = get_video_info(file_path)
 
@@ -1020,7 +1042,7 @@ def run_repurpose_processing(video_id: str):
         }
         _update_job(video_id, updates)
 
-        # Step 3 â€” cut clips
+        # Step 3 â€" cut clips
         clips = []
         clip_payloads = list(enumerate(ai_result["data"]["clips"]))
         with ThreadPoolExecutor(max_workers=min(CLIP_RENDER_WORKERS, max(1, len(clip_payloads)))) as executor:
@@ -1048,12 +1070,13 @@ def run_repurpose_processing(video_id: str):
             _update_job(video_id, {"status": "failed", "error": "No clips were generated"})
             return
 
-        # Step 4 â€” save project
+        # Step 4 â€" save project
         project_id    = f"proj_{video_id}_rep"
         source_title  = jobs[video_id].get("source_title", "Untitled Project") + " (Repurposed)"
         project_entry = {
             "project_id": project_id,
             "video_id":   video_id,
+            "user_id":    jobs[video_id].get("user_id", ""),
             "title":      source_title,
             "platform":   jobs[video_id].get("source_platform", ""),
             "uploader":   jobs[video_id].get("source_uploader", ""),

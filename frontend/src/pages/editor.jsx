@@ -918,16 +918,51 @@ export default function Editor() {
                   <textarea className="glass-input" rows={4} value={customText} onChange={event => setCustomText(event.target.value)} />
                 </label>
 
-                {clip?.overlay_texts?.length > 1 && (
+                {clip?.overlay_texts?.length > 0 && (
                   <div className="editor-field stack">
-                    <span className="text-label">AI Suggested Hooks</span>
-                    <div style={{ maxHeight: 150, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 6, paddingRight: 4, paddingBottom: 4 }}>
-                      {clip.overlay_texts.map((txt, i) => (
-                        <button key={i} className="btn btn-glass btn-sm" style={{ textAlign: 'left', whiteSpace: 'normal', padding: '8px 12px' }} onClick={() => setCustomText(txt)}>
-                          "{txt}"
-                        </button>
-                      ))}
-                    </div>
+                    {/* First 3 are Gemini meme captions; rest are hook suggestions */}
+                    {clip.overlay_texts.slice(0, 3).length > 0 && (
+                      <>
+                        <span className="text-label" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                          <span className="material-symbols-outlined" style={{ fontSize: 13, color: 'var(--accent)', fontVariationSettings: "'FILL' 1" }}>auto_awesome</span>
+                          Meme Captions
+                        </span>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                          {clip.overlay_texts.slice(0, 3).map((txt, i) => (
+                            <button
+                              key={i}
+                              className="btn btn-sm"
+                              style={{
+                                textAlign: 'left', whiteSpace: 'normal', padding: '9px 12px',
+                                background: customText === txt ? 'rgba(255,92,0,0.18)' : 'rgba(255,92,0,0.07)',
+                                border: `1px solid ${customText === txt ? 'rgba(255,92,0,0.55)' : 'rgba(255,92,0,0.22)'}`,
+                                borderRadius: 8, color: 'var(--text)', fontSize: 12, cursor: 'pointer',
+                              }}
+                              onClick={() => setCustomText(txt)}
+                            >
+                              {txt}
+                            </button>
+                          ))}
+                        </div>
+                      </>
+                    )}
+                    {clip.overlay_texts.slice(3).length > 0 && (
+                      <>
+                        <span className="text-label" style={{ marginTop: 8 }}>More Hooks</span>
+                        <div style={{ maxHeight: 120, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 5, paddingRight: 4 }}>
+                          {clip.overlay_texts.slice(3).map((txt, i) => (
+                            <button
+                              key={i}
+                              className="btn btn-glass btn-sm"
+                              style={{ textAlign: 'left', whiteSpace: 'normal', padding: '7px 12px', fontSize: 12 }}
+                              onClick={() => setCustomText(txt)}
+                            >
+                              "{txt}"
+                            </button>
+                          ))}
+                        </div>
+                      </>
+                    )}
                   </div>
                 )}
 

@@ -30,7 +30,7 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from typing import Optional
 
-from fastapi import APIRouter, BackgroundTasks, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, BackgroundTasks, File, Form, Header, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
@@ -90,6 +90,7 @@ def _run_pipeline(
     output_ratio: str,
     intensity: str,
     logo_path: Optional[str],
+    user_id: str = "",
 ) -> None:
     """
     Full Repurpose V2 pipeline. Runs blocking in a thread-pool worker.
@@ -137,6 +138,7 @@ def _run_pipeline(
         fallback_project = {
             "project_id": project_id,
             "video_id":   job_id,
+            "user_id":    user_id,
             "title":      "Repurposed Upload",
             "platform":   "Upload",
             "uploader":   "You",
@@ -188,6 +190,7 @@ def _run_pipeline(
         project_entry = {
             "project_id": project_id,
             "video_id":   job_id,
+            "user_id":    user_id,
             "title":      source_title,
             "platform":   "Upload",
             "uploader":   "You",
@@ -226,6 +229,7 @@ async def repurpose_upload(
     output_ratio: str = Form(default="9:16"),
     intensity: str = Form(default="medium"),
     logo: Optional[UploadFile] = File(default=None),
+    authorization: Optional[str] = Header(default=None),
 ):
     """
     Accepts multipart/form-data with:
@@ -263,10 +267,16 @@ async def repurpose_upload(
 
     file_display_name = video.filename if video else f"video_{job_id}"
 
+    # Decode user from auth header (optional — jobs can exist without auth for backwards compat)
+    from main import _decode_user_from_auth_header
+    caller = _decode_user_from_auth_header(authorization)
+    user_id = caller["user_id"] if caller else ""
+
     JOBS[job_id] = {
         "job_id":      job_id,
         "status":      "queued",
         "progress":    0,
+        "user_id":     user_id,
         "file_name":   file_display_name,
         "created_at":  datetime.utcnow().isoformat() + "Z",
         "job_type":    "repurpose_v2",
@@ -282,6 +292,7 @@ async def repurpose_upload(
         _pool, _run_pipeline,
         job_id, video_path, work_dir,
         background_type, blur_opacity, background_color, output_ratio, intensity, logo_path,
+        user_id,
     )
 
     return {"job_id": job_id}
