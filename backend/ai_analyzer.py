@@ -396,6 +396,8 @@ def optimize_bounds(start_pos: int, end_pos: int, segments: list[dict], signal_c
 
 
 def trim_bounds(start_pos: int, end_pos: int, segments: list[dict]) -> tuple[int, int]:
+    if not segments:
+        return 0, 0
     start_pos = clamp(start_pos, 0, len(segments) - 1)
     end_pos = clamp(end_pos, start_pos, len(segments) - 1)
     while segments[end_pos]["end"] - segments[start_pos]["start"] < MIN_CLIP_SECONDS:
@@ -653,7 +655,7 @@ def build_fallback_candidates(segments: list[dict]) -> list[dict]:
 
 
 def build_signal_candidates(segments: list[dict], signal_context: dict | None = None) -> list[dict]:
-    if not signal_context:
+    if not signal_context or not segments:
         return []
     candidates = []
     peaks = []
@@ -1330,6 +1332,13 @@ def analyze_video(transcript: str, segments: list, duration: float, text_require
     if signal_context:
         source_metadata["_signals"] = signal_context
     enriched = enrich_segments(segments)
+    if not enriched:
+        return {
+            "success": True,
+            "data": build_fallback_analysis(transcript, enriched, duration, text_requirements, caption_requirements, source_metadata),
+            "warning": "No usable speech segments found in the transcript — this video may have little or no clear speech. Using fallback clip selection.",
+            "source": "fallback",
+        }
     model, setup_warning = configure_model()
     if model is None:
         return {
