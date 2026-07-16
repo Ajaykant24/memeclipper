@@ -1,6 +1,10 @@
 import axios from 'axios'
 
-const configuredApiBase = import.meta.env.VITE_API_URL || 'https://memeclipper-api.onrender.com'
+// Dev mode (npm run dev) → local backend. Production build → Render.
+// Override either with VITE_API_URL in an .env file.
+const configuredApiBase =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.DEV ? 'http://localhost:8000' : 'https://memeclipper-api.onrender.com')
 
 export const API_BASE = configuredApiBase.replace(/\/+$/, '')
 
