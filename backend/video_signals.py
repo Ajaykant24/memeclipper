@@ -23,6 +23,25 @@ except ImportError:
     ContentDetector = None
 
 
+def check_dependencies() -> list[str]:
+    """Return names of optional CV/audio libraries that failed to import.
+
+    video_signals is relied on for every processing job's multimodal
+    signals (scene cuts, visual peaks, audio peaks); if these are missing,
+    every job silently degrades to transcript-only heuristics with no
+    visible warning. Callers should treat a non-empty result as fatal at
+    startup rather than letting jobs quietly run degraded.
+    """
+    missing = []
+    if cv2 is None:
+        missing.append("opencv-python (cv2)")
+    if librosa is None:
+        missing.append("librosa")
+    if SceneManager is None:
+        missing.append("scenedetect")
+    return missing
+
+
 def clamp(value: float, low: float, high: float) -> float:
     return max(low, min(value, high))
 
@@ -173,15 +192,19 @@ def analyze_visual_peaks(file_path: str, duration: float) -> tuple[list[dict], l
     return pick_peaks(enriched, max_items=max(10, min(24, int(duration // 20) + 8))), warnings
 
 
-def analyze_audio_peaks(file_path: str, duration: float) -> tuple[list[dict], list[str]]:
+def analyze_audio_peaks(file_path: str, duration: float) -> tuple[list[dict], list[dict], list[str]]:
+    """Returns (picked_peaks, raw_rms_series, warnings). raw_rms_series is the
+    full normalized RMS-energy-over-time series (not just picked peaks), so
+    downstream per-candidate energy scoring can slice it in O(1) instead of
+    re-loading and re-analyzing audio for every candidate clip."""
     warnings = []
     if librosa is None or np is None:
-        return [], ["librosa not installed; audio-activity refinement disabled."]
+        return [], [], ["librosa not installed; audio-activity refinement disabled."]
 
     try:
         y, sr = librosa.load(file_path, sr=16000, mono=True)
         if y.size == 0:
-            return [], warnings
+            return [], [], warnings
 
         hop_length = 512
         rms = librosa.feature.rms(y=y, frame_length=2048, hop_length=hop_length)[0]
@@ -192,6 +215,12 @@ def analyze_audio_peaks(file_path: str, duration: float) -> tuple[list[dict], li
         rms_norm = normalize_series(rms.tolist())
         onset_norm = normalize_series(onset.tolist())
         zcr_norm = normalize_series(zcr.tolist())
+
+        raw_series = [
+            {"time": round_time(time), "rms": round(float(energy_score), 4)}
+            for time, energy_score in zip(times, rms_norm)
+            if 0.0 <= time <= duration
+        ]
 
         points = []
         for time, energy_score, onset_score, zcr_score in zip(times, rms_norm, onset_norm, zcr_norm):
@@ -209,10 +238,10 @@ def analyze_audio_peaks(file_path: str, duration: float) -> tuple[list[dict], li
                 "zcr": round(float(zcr_score), 4),
             })
 
-        return pick_peaks(points, max_items=max(12, min(28, int(duration // 18) + 10))), warnings
+        return pick_peaks(points, max_items=max(12, min(28, int(duration // 18) + 10))), raw_series, warnings
     except Exception as exc:
         warnings.append(f"librosa audio analysis failed: {exc}")
-        return [], warnings
+        return [], [], warnings
 
 
 def nearest_distance(times: list[float], target: float) -> float | None:
@@ -251,13 +280,14 @@ def summarize_signal_window(start_time: float, end_time: float, signal_context: 
 def analyze_video_signals(file_path: str, duration: float, words: list[dict] | None = None) -> dict:
     scene_cuts, scene_warnings = detect_scene_cuts(file_path, duration)
     visual_peaks, visual_warnings = analyze_visual_peaks(file_path, duration)
-    audio_peaks, audio_warnings = analyze_audio_peaks(file_path, duration)
+    audio_peaks, audio_rms_series, audio_warnings = analyze_audio_peaks(file_path, duration)
     speech_gaps = build_speech_gaps(words or [])
 
     return {
         "scene_cuts": scene_cuts,
         "visual_peaks": visual_peaks,
         "audio_peaks": audio_peaks,
+        "audio_rms_series": audio_rms_series,
         "speech_gaps": speech_gaps,
         "words": words or [],
         "warnings": scene_warnings + visual_warnings + audio_warnings,

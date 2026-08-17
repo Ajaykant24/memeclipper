@@ -11,7 +11,7 @@ except ImportError:
     genai = None
     genai_types = None
 
-MODEL_NAME = "gemini-2.0-flash"
+MODEL_NAME = "gemini-2.5-flash"
 MIN_CLIP_SECONDS = 7.0
 MAX_CLIP_SECONDS = 90.0
 TARGET_MIN_CLIPS = 5
@@ -579,14 +579,23 @@ def analyze_chunk_candidates(model, chunk: list[dict], context: dict, source_met
             "hook_text": clean_text(item.get("hook_text", "")),
             "reason": clean_text(item.get("reason", "")),
             "score": round(clamp(safe_float(item.get("score"), 7.0), 1, 10), 2),
+            "source": "gemini",
         })
     return candidates
 
 
-def build_fallback_candidates(segments: list[dict]) -> list[dict]:
+def build_fallback_candidates(segments: list[dict], allowed_ranges: list[tuple[float, float]] | None = None) -> list[dict]:
+    """Brute-force keyword-scored candidates. Last-resort source — only meant
+    to run when Gemini's real picks are missing or insufficient, optionally
+    restricted to specific time ranges via allowed_ranges so it doesn't drown
+    out genuine LLM candidates elsewhere in the video."""
     candidates = []
     spans = [3, 4, 5, 6]
     for idx in range(len(segments)):
+        if allowed_ranges is not None:
+            seg_time = segments[idx]["start"]
+            if not any(lo <= seg_time <= hi for lo, hi in allowed_ranges):
+                continue
         for span in spans:
             start_pos = max(0, idx - 1)
             end_pos = min(len(segments) - 1, idx + span)
@@ -606,6 +615,7 @@ def build_fallback_candidates(segments: list[dict]) -> list[dict]:
                 "hook_text": choose_hook_text(text),
                 "reason": "Transcript-driven fallback candidate.",
                 "score": round(clamp(score, 1, 10), 2),
+                "source": "fallback",
             })
     return candidates
 
@@ -640,11 +650,54 @@ def build_signal_candidates(segments: list[dict], signal_context: dict | None = 
                 "hook_text": choose_hook_text(text),
                 "reason": "Signal-driven candidate from audio/visual activity.",
                 "score": round(clamp(score, 1, 10), 2),
+                "source": "signal",
             })
     return candidates
 
 
-def build_coverage_candidates(segments: list[dict], duration: float) -> list[dict]:
+def time_buckets(duration: float, bucket_count: int) -> list[tuple[float, float]]:
+    bucket_span = max(duration / bucket_count, MIN_CLIP_SECONDS)
+    return [(i * bucket_span, i * bucket_span + bucket_span) for i in range(bucket_count)]
+
+
+def find_uncovered_buckets(
+    gemini_candidates: list[dict],
+    segments: list[dict],
+    duration: float,
+    bucket_count: int,
+    overlap_threshold: float = 0.4,
+) -> list[int]:
+    """Return indices of time buckets that Gemini's own candidates don't
+    meaningfully cover, so coverage candidates can be scoped to real gaps
+    instead of blanketing the whole timeline every run."""
+    gemini_ranges = []
+    for c in gemini_candidates:
+        start_pos = segment_pos(segments, c.get("start_segment_index"))
+        end_pos = segment_pos(segments, c.get("end_segment_index"))
+        if start_pos is None or end_pos is None:
+            continue
+        gemini_ranges.append((segments[start_pos]["start"], segments[end_pos]["end"]))
+
+    uncovered = []
+    for idx, (b_start, b_end) in enumerate(time_buckets(duration, bucket_count)):
+        span = max(b_end - b_start, 0.01)
+        covered = sum(
+            max(0.0, min(b_end, g_end) - max(b_start, g_start))
+            for g_start, g_end in gemini_ranges
+        )
+        if covered / span < overlap_threshold:
+            uncovered.append(idx)
+    return uncovered
+
+
+def build_coverage_candidates(
+    segments: list[dict],
+    duration: float,
+    allowed_bucket_indices: set[int] | None = None,
+) -> list[dict]:
+    """Fixed evenly-spaced time-bucket candidates. Only meant as a targeted
+    top-up for buckets Gemini didn't cover — pass allowed_bucket_indices to
+    restrict generation to those buckets instead of the whole timeline."""
     if not segments:
         return []
     min_targets, max_targets = target_clip_range(duration)
@@ -653,6 +706,8 @@ def build_coverage_candidates(segments: list[dict], duration: float) -> list[dic
     candidates = []
 
     for bucket_idx in range(bucket_count):
+        if allowed_bucket_indices is not None and bucket_idx not in allowed_bucket_indices:
+            continue
         bucket_start = bucket_idx * bucket_span
         bucket_end = bucket_start + bucket_span
         indices = [
@@ -680,6 +735,7 @@ def build_coverage_candidates(segments: list[dict], duration: float) -> list[dic
                 "hook_text": choose_hook_text(text),
                 "reason": "Coverage candidate to improve timeline diversity.",
                 "score": round(clamp(score, 1, 10), 2),
+                "source": "coverage",
             }
             if best is None or candidate["score"] > best["score"]:
                 best = candidate
@@ -743,6 +799,7 @@ def prepare_candidates(candidates: list[dict], segments: list[dict], signal_cont
                 10,
             ), 2),
             "text": text,
+            "source": candidate.get("source", "unknown"),
         })
     prepared.sort(key=lambda item: item["score"], reverse=True)
     deduped = []
@@ -826,6 +883,7 @@ def refine_candidate(model, candidate: dict, segments: list[dict], context: dict
         "hook_text": clean_text(payload.get("hook_text", candidate.get("hook_text", ""))),
         "reason": clean_text(payload.get("reason", candidate.get("reason", ""))),
         "virality_score": round(clamp(safe_float(payload.get("virality_score"), candidate.get("score", 7.5)), 1, 10), 1),
+        "source": candidate.get("source", "unknown"),
     }
 
 
@@ -841,6 +899,7 @@ def fallback_refine_candidate(candidate: dict, segments: list[dict], signal_cont
         "hook_text": candidate.get("hook_text") or choose_hook_text(text),
         "reason": candidate.get("reason") or "Refined with transcript boundaries.",
         "virality_score": round(clamp(candidate.get("score", score_text(text)), 1, 10), 1),
+        "source": candidate.get("source", "unknown"),
     }
 
 
@@ -876,6 +935,7 @@ def select_best_clips(refined: list[dict], segments: list[dict], duration: float
             ), 1),
             "text": clip_text(segments, start_pos, end_pos),
             "duration": duration,
+            "source": item.get("source", "unknown"),
         })
     prepared.sort(
         key=lambda item: (
@@ -960,6 +1020,67 @@ def range_signal_score(start_time: float, end_time: float, signal_context: dict 
     if summary["nearest_scene_cut_to_end"] is not None:
         score += max(0.0, 0.2 - (summary["nearest_scene_cut_to_end"] * 0.08))
     return round(score, 4)
+
+
+HYBRID_SCORE_WEIGHTS = {"llm": 0.40, "energy": 0.25, "pace": 0.20, "visual": 0.15}
+
+
+def mean_rms_in_range(signal_context: dict | None, start: float, end: float) -> float:
+    """O(1) slice of the upfront-computed RMS series — replaces clip_scorer's
+    per-candidate librosa.load(), which re-read and re-analyzed audio once
+    per candidate clip."""
+    series = (signal_context or {}).get("audio_rms_series", [])
+    values = [point["rms"] for point in series if start <= point["time"] <= end]
+    return sum(values) / len(values) if values else 0.5
+
+
+def speaking_pace_score(words: list[dict], start: float, end: float) -> float:
+    words_in_range = [
+        w for w in (words or [])
+        if w.get("start", 0) >= start and w.get("end", 0) <= end
+    ]
+    duration = end - start
+    if duration <= 0 or not words_in_range:
+        return 4.0
+    wps = len(words_in_range) / duration
+    if wps < 1.5:
+        score = wps * 2
+    elif wps < 2.5:
+        score = 3 + ((wps - 1.5) / 1.0) * 3
+    else:
+        score = 6 + min(4.0, ((wps - 2.5) / 1.0) * 4)
+    return round(clamp(score, 0.0, 10.0), 2)
+
+
+def scene_cut_density_score(signal_context: dict | None, start: float, end: float) -> float:
+    """Reuses the single upfront scene-detection pass from video_signals.py
+    instead of clip_scorer's per-candidate PySceneDetect rerun."""
+    summary = summarize_signal_window(start, end, signal_context)
+    duration_min = max((end - start) / 60.0, 0.01)
+    cuts_per_min = summary["scene_cuts_in_range"] / duration_min
+    return round(min(10.0, cuts_per_min), 2)
+
+
+def composite_hybrid_score(llm_score: float, energy: float, pace: float, visual: float) -> float:
+    return round(
+        llm_score * HYBRID_SCORE_WEIGHTS["llm"]
+        + energy * 10 * HYBRID_SCORE_WEIGHTS["energy"]
+        + pace * HYBRID_SCORE_WEIGHTS["pace"]
+        + visual * HYBRID_SCORE_WEIGHTS["visual"],
+        3,
+    )
+
+
+def apply_hybrid_scoring(clips: list[dict], signal_context: dict | None, words: list[dict] | None) -> list[dict]:
+    """Attach a composite_score to each finalized clip using only cheap,
+    already-computed signals — no re-reading audio/video per clip."""
+    for clip in clips:
+        start, end = clip["start_time"], clip["end_time"]
+        energy = mean_rms_in_range(signal_context, start, end)
+        pace = speaking_pace_score(words, start, end)
+        visual = scene_cut_density_score(signal_context, start, end)
+        clip["composite_score"] = composite_hybrid_score(clip.get("virality_score", 7.5), energy, pace, visual)
+    return clips
 
 
 def word_window(words: list[dict], start_time: float, end_time: float, padding: float = 2.5) -> list[dict]:
@@ -1186,7 +1307,9 @@ def format_result(clips: list[dict], segments: list[dict], context: dict, signal
             "virality_score": round(clamp(safe_float(clip.get("virality_score"), 7.5), 1, 10), 1),
             "overlay_texts": make_overlay_texts(hook, text, emotion, source_name),
             "clip_caption": clean_text(clip.get("reason")) or clean_text(text[:220]),
+            "selection_source": clip.get("source", "unknown"),
         })
+    apply_hybrid_scoring(out, signal_context, (signal_context or {}).get("words"))
     return {"clips": out, "caption": ""}
 
 
@@ -1218,6 +1341,10 @@ def build_fallback_analysis(transcript: str, segments: list[dict], duration: flo
     }
     result = format_result(selected, enriched, context, signal_context, duration)
     result["caption"] = clean_text(transcript)[:500] or "Video processed with fallback analysis."
+    result["selection_source_summary"] = {
+        source: sum(1 for clip in result["clips"] if clip.get("selection_source") == source)
+        for source in ("gemini", "signal", "coverage", "fallback")
+    }
     return result
 
 
@@ -1246,15 +1373,46 @@ def analyze_video(transcript: str, segments: list, duration: float, text_require
     try:
         context = get_video_context(model, transcript, enriched, duration, source_metadata)
         context["_signals"] = signal_context
-        candidates = []
-        for chunk in chunk_segments(enriched):
+
+        gemini_candidates = []
+        chunks = chunk_segments(enriched)
+        chunk_failures = 0
+        for chunk in chunks:
             try:
-                candidates.extend(analyze_chunk_candidates(model, chunk, context, source_metadata))
+                gemini_candidates.extend(analyze_chunk_candidates(model, chunk, context, source_metadata))
             except Exception:
+                chunk_failures += 1
                 continue
-        candidates.extend(build_signal_candidates(enriched, signal_context))
-        candidates.extend(build_coverage_candidates(enriched, duration))
-        candidates.extend(build_fallback_candidates(enriched))
+        gemini_entirely_failed = bool(chunks) and chunk_failures == len(chunks)
+
+        # Coverage/fallback candidates are noise when Gemini succeeds — they
+        # must never compete head-to-head with genuine LLM picks in the
+        # ranked pool. They only fire when Gemini actually left a gap.
+        candidates = list(gemini_candidates)
+        candidates.extend(build_signal_candidates(enriched, signal_context))  # real peak-anchored signal, always on
+
+        selection_warning = None
+        if gemini_entirely_failed or not gemini_candidates:
+            candidates.extend(build_coverage_candidates(enriched, duration))
+            candidates.extend(build_fallback_candidates(enriched))
+            selection_warning = "Gemini returned no usable candidates for this video; used full heuristic coverage as a fallback."
+        else:
+            target_min, target_max = target_clip_range(duration)
+            bucket_count = max(target_min + 2, min(target_max + 2, 10))
+            uncovered = find_uncovered_buckets(gemini_candidates, enriched, duration, bucket_count)
+            if uncovered:
+                candidates.extend(build_coverage_candidates(enriched, duration, allowed_bucket_indices=set(uncovered)))
+
+            provisional = prepare_candidates(list(candidates), enriched, signal_context)
+            if len(provisional) < target_min:
+                buckets = time_buckets(duration, bucket_count)
+                gap_ranges = [buckets[i] for i in uncovered] if uncovered else buckets
+                candidates.extend(build_fallback_candidates(enriched, allowed_ranges=gap_ranges))
+                selection_warning = (
+                    f"Gemini found only {len(gemini_candidates)} raw candidates; "
+                    f"topped up with heuristic candidates in {len(gap_ranges)} under-covered region(s)."
+                )
+
         candidates = prepare_candidates(candidates, enriched, signal_context)
         candidates = shortlist_candidates_for_refinement(candidates, enriched, duration)
         refined = []
@@ -1273,6 +1431,12 @@ def analyze_video(transcript: str, segments: list, duration: float, text_require
                 clip["clip_caption"] = clean_text(f'{clip["clip_caption"]} {text_requirements}')
         if caption_requirements:
             result["caption"] = clean_text(f'{result["caption"]} {caption_requirements}')
+        if selection_warning:
+            result["selection_warning"] = selection_warning
+        result["selection_source_summary"] = {
+            source: sum(1 for clip in result["clips"] if clip.get("selection_source") == source)
+            for source in ("gemini", "signal", "coverage", "fallback")
+        }
         return {"success": True, "data": result, "source": "gemini-chain", "context": context}
     except Exception as error:
         if should_use_fallback(error):

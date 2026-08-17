@@ -49,8 +49,8 @@ def cut_clip(input_path: str, start: float, end: float, clip_id: str) -> dict:
 
         cmd = [
             "ffmpeg",
-            "-i", input_path,
             "-ss", str(start),
+            "-i", input_path,
             "-t", str(duration),
             "-c:v", "libx264",
             "-preset", "fast",

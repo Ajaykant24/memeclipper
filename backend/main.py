@@ -24,10 +24,19 @@ from typing import Dict, Optional
 from video_downloader import download_video
 from transcriber import transcribe_video
 from ai_analyzer import analyze_video
-from repurpose_ai import analyze_repurpose
 from video_processor import cut_clip, get_video_info, generate_thumbnail, render_editor_preview
-from video_signals import analyze_video_signals
+from video_signals import analyze_video_signals, check_dependencies
 from repurpose_v2_router import router as repurpose_v2_router
+
+_missing_deps = check_dependencies()
+if _missing_deps:
+    raise RuntimeError(
+        "Required video/audio analysis libraries failed to import: "
+        f"{', '.join(_missing_deps)}. These are needed for every processing "
+        "job's scene/visual/audio signals — without them, clip selection "
+        "silently degrades to transcript-only heuristics. Fix the deploy's "
+        "dependency install (see backend/requirements.txt) before starting."
+    )
 
 if os.name == "nt":
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
@@ -164,18 +173,6 @@ def _start_processing_thread(video_id: str):
         target=run_processing,
         args=(video_id,),
         name=f"process-{video_id}",
-        daemon=True,
-    )
-    worker.start()
-
-def _start_repurpose_thread(video_id: str):
-    _finish_processing_thread(video_id)
-    if _is_job_active(video_id):
-        return
-    worker = threading.Thread(
-        target=run_repurpose_processing,
-        args=(video_id,),
-        name=f"repurpose-{video_id}",
         daemon=True,
     )
     processing_threads[video_id] = worker
@@ -793,51 +790,6 @@ async def process_video(
     _start_processing_thread(video_id)
     return {"success": True, "job_id": video_id}
 
-@app.post("/repurpose/{video_id}")
-async def repurpose_video(
-    video_id: str,
-    payload: ProcessRequest | None = None,
-):
-    file_path = os.path.join(UPLOAD_DIR, f"{video_id}.mp4")
-    if not os.path.exists(file_path):
-        jobs[video_id] = {"status": "failed", "progress": 0, "error": "Video file not found"}
-        return {"success": False, "error": "Video file not found"}
-
-    _finish_processing_thread(video_id)
-    if _is_job_active(video_id):
-        return {"success": True, "job_id": video_id, "status": jobs.get(video_id, {}).get("status", "processing")}
-
-    source_title = None
-    title_file = os.path.join(UPLOAD_DIR, f"{video_id}.title")
-    if os.path.exists(title_file):
-        with open(title_file, "r", encoding="utf-8") as tf:
-            source_title = tf.read().strip()
-
-    source_platform = ""
-    source_uploader = ""
-    meta_file = os.path.join(UPLOAD_DIR, f"{video_id}.meta")
-    if os.path.exists(meta_file):
-        try:
-            meta = json.loads(open(meta_file).read())
-            source_platform = meta.get("platform", "")
-            source_uploader = meta.get("uploader", "")
-        except Exception:
-            pass
-
-    _update_job(video_id, {
-        "status":               "processing",
-        "progress":             0,
-        "text_requirements":    (payload.text_requirements if payload else "").strip(),
-        "caption_requirements": (payload.caption_requirements if payload else "").strip(),
-        "source_title":         source_title or f"Project {video_id[:6].upper()}",
-        "source_platform":      source_platform,
-        "source_uploader":      source_uploader,
-        "started_at":           datetime.utcnow().isoformat() + "Z",
-    })
-    _start_repurpose_thread(video_id)
-    return {"success": True, "job_id": video_id}
-
-
 def run_processing(video_id: str):
     try:
         file_path = os.path.join(UPLOAD_DIR, f"{video_id}.mp4")
@@ -884,46 +836,11 @@ def run_processing(video_id: str):
             updates["signal_warnings"] = signal_context["warnings"]
         if ai_result.get("context"):
             updates["video_context"] = ai_result["context"]
+        if ai_result["data"].get("selection_warning"):
+            updates["candidate_gap_warning"] = ai_result["data"]["selection_warning"]
+        if ai_result["data"].get("selection_source_summary"):
+            updates["candidate_source_summary"] = ai_result["data"]["selection_source_summary"]
         _update_job(video_id, updates)
-
-
-        # Step 2b â€” Hybrid Clip Scoring
-        try:
-            from clip_scorer import score_all_segments
-            from ai_analyzer import target_clip_range
-            import ffmpeg
-
-            _update_job(video_id, {"progress": 75, "status": "scoring clips"})
-            clips = ai_result["data"]["clips"]
-            for c in clips:
-                c["start"] = c["start_time"]
-                c["end"] = c["end_time"]
-                c["llm_score"] = float(c.get("virality_score", 5.0))
-                
-            audio_path = os.path.join(UPLOAD_DIR, f"{video_id}_audio.wav")
-            try:
-                if not os.path.exists(audio_path):
-                    ffmpeg.input(file_path).output(audio_path, format='wav', ac=1, ar=16000).run(quiet=True, overwrite_output=True)
-            except Exception as e:
-                audio_path = file_path
-
-            words = transcript_result.get("words", [])
-            scored_clips = score_all_segments(clips, audio_path, file_path, words)
-
-            # Dynamic clip count â€” scales with video duration (not a fixed 5)
-            _, max_clips = target_clip_range(info.get("duration", 0))
-            top_clips = scored_clips[:max_clips]
-            
-            for c in top_clips:
-                c["start_time"] = c["start"]
-                c["end_time"] = c["end"]
-                c["virality_score"] = c["composite_score"]
-
-            ai_result["data"]["clips"] = top_clips
-        except Exception as e:
-            print(f"Hybrid scoring skipped due to error: {e}")
-            # Fallback to standard flow
-
 
         # Step 3 â€” cut clips
         clips = []
@@ -984,102 +901,6 @@ def run_processing(video_id: str):
         _update_job(video_id, {"status": "failed", "error": str(exc)})
     finally:
         processing_threads.pop(video_id, None)
-
-def run_repurpose_processing(video_id: str):
-    try:
-        file_path = os.path.join(UPLOAD_DIR, f"{video_id}.mp4")
-
-        # Step 1 â€” transcribe
-        _update_job(video_id, {"progress": 10, "status": "transcribing"})
-        transcript_result = transcribe_video(file_path)
-        if not transcript_result["success"]:
-            _update_job(video_id, {"status": "failed", "error": transcript_result.get("error", "Transcription failed")})
-            return
-
-        # Step 2 â€” Repurpose AI analysis (Gemini)
-        _update_job(video_id, {"progress": 40, "status": "analyzing"})
-        info = get_video_info(file_path)
-
-        ai_result = analyze_repurpose(
-            transcript_result["transcript"],
-            transcript_result.get("segments", []),
-            info["duration"],
-            jobs[video_id].get("source_title", ""),
-            jobs[video_id].get("source_platform", ""),
-            jobs[video_id].get("source_uploader", "")
-        )
-
-        if not ai_result.get("success"):
-            _update_job(video_id, {"status": "failed", "error": ai_result.get("error", "AI analysis failed")})
-            return
-
-        updates = {
-            "progress":        80,
-            "status":          "cutting clips",
-            "analysis_source": "repurpose_ai",
-        }
-        _update_job(video_id, updates)
-
-        # Step 3 â€” cut clips
-        clips = []
-        clip_payloads = list(enumerate(ai_result["data"]["clips"]))
-        with ThreadPoolExecutor(max_workers=min(CLIP_RENDER_WORKERS, max(1, len(clip_payloads)))) as executor:
-            futures = [
-                executor.submit(_render_clip, file_path, video_id, i, clip_data)
-                for i, clip_data in clip_payloads
-            ]
-            total_clips = len(futures)
-            completed = 0
-            for future in as_completed(futures):
-                render_result = future.result()
-                if not render_result["success"]:
-                    _update_job(video_id, {
-                        "status": "failed",
-                        "error": render_result["error"],
-                    })
-                    return
-                clips.append(render_result["clip"])
-                completed += 1
-                progress = 80 + int((completed / max(total_clips, 1)) * 15)
-                _update_job(video_id, {"status": "cutting clips", "progress": min(progress, 95)})
-        clips.sort(key=lambda item: item["start_time"])
-
-        if not clips:
-            _update_job(video_id, {"status": "failed", "error": "No clips were generated"})
-            return
-
-        # Step 4 â€” save project
-        project_id    = f"proj_{video_id}_rep"
-        source_title  = jobs[video_id].get("source_title", "Untitled Project") + " (Repurposed)"
-        project_entry = {
-            "project_id": project_id,
-            "video_id":   video_id,
-            "title":      source_title,
-            "platform":   jobs[video_id].get("source_platform", ""),
-            "uploader":   jobs[video_id].get("source_uploader", ""),
-            "created_at": datetime.utcnow().isoformat() + "Z",
-            "clips":      clips,
-        }
-        existing_projects = _read_json(PROJECTS_FILE, [])
-        existing_projects = [p for p in existing_projects if p.get("project_id") != project_id]
-        existing_projects.insert(0, project_entry)
-        _write_json(PROJECTS_FILE, existing_projects)
-
-        _update_job(video_id, {
-            "status":        "done",
-            "progress":      100,
-            "clips":         clips,
-            "caption":       ai_result["data"].get("caption", ""),
-            "project_id":    project_id,
-            "project_title": source_title,
-            "completed_at":  datetime.utcnow().isoformat() + "Z",
-        })
-
-    except Exception as exc:
-        _update_job(video_id, {"status": "failed", "error": str(exc)})
-    finally:
-        processing_threads.pop(video_id, None)
-
 
 @app.post("/api/clear-clips")
 def clear_clips():

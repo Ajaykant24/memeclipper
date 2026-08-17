@@ -15,6 +15,18 @@ function toAssetUrl(path) {
   return path ? `${API_BASE}${path}` : ''
 }
 
+function formatSourceSummary(summary) {
+  const aiPicked = summary.gemini || 0
+  const topUp = (summary.coverage || 0) + (summary.fallback || 0)
+  const signalBoosted = summary.signal || 0
+  const total = aiPicked + topUp + signalBoosted
+  if (total === 0) return ''
+  const parts = [`${aiPicked} AI-picked`]
+  if (signalBoosted) parts.push(`${signalBoosted} signal-boosted`)
+  if (topUp) parts.push(`${topUp} coverage top-up`)
+  return `${total} clip${total === 1 ? '' : 's'}: ${parts.join(', ')}`
+}
+
 function resolveStep(progress) {
   if (progress >= 76) return 3
   if (progress >= 51) return 2
@@ -63,7 +75,9 @@ export default function Dashboard() {
   const fileRef = useRef(null)
   const pollRef = useRef(null)
   const { startJob } = useJob()
-  const { success, error: showError } = useToast()
+  const { success, error: showError, warning: showWarning } = useToast()
+  const [sourceSummary, setSourceSummary] = useState(null)
+  const warnedRef = useRef(false)
 
   const stopPoll = () => {
     if (!pollRef.current) return
@@ -144,6 +158,8 @@ export default function Dashboard() {
       if (!response.data.success) throw new Error(response.data.error || 'Processing failed')
 
       setStatus('Processing')
+      setSourceSummary(null)
+      warnedRef.current = false
       startJob(videoId, 'Generating clips')
 
       pollRef.current = setInterval(async () => {
@@ -156,11 +172,18 @@ export default function Dashboard() {
           setProgress(nextProgress)
           setStatus(nextStatus)
 
+          const gapWarning = state.data.candidate_gap_warning
+          if (gapWarning && !warnedRef.current) {
+            warnedRef.current = true
+            showWarning(gapWarning)
+          }
+
           if (normalized === 'done') {
             stopPoll()
             const readyClips = state.data.clips || []
             setClips(readyClips)
             setProcessing(false)
+            setSourceSummary(state.data.candidate_source_summary || null)
             success(`Generated ${readyClips.length} clips.`)
             if (state.data.project_id) {
               navigate(`/projects/${state.data.project_id}`)
@@ -368,6 +391,11 @@ export default function Dashboard() {
                 {clips.length} Clip{clips.length === 1 ? '' : 's'} Ready
               </h2>
               <p className="page-subtitle">Open any clip to edit in real time.</p>
+              {sourceSummary && (
+                <p className="page-subtitle" style={{ fontSize: 12, opacity: 0.75 }}>
+                  {formatSourceSummary(sourceSummary)}
+                </p>
+              )}
             </div>
 
             <button
